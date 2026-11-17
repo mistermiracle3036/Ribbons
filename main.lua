@@ -1694,8 +1694,16 @@ return function(mod)
   mod.hooks:wrap("ui.start_menu.items", function(next, game, items)
     local out = next(game, items)
     if type(out) ~= "table" then return out end
+    -- desc is a TWO-ITEM LIST, not "line one\nline two".
+    -- StartMenu draws desc[1] at row 14 and desc[2] at row 16 and splits a
+    -- string ONLY when item.translateDesc is set, which is for the cart's
+    -- own rows -- "mod-supplied labels are content and stay raw"
+    -- (StartMenu.lua:134-144). So a mod handing it a string indexes to nil
+    -- and silently draws NOTHING. Ten characters per line: the box is 10
+    -- tiles wide (paletteFill at StartMenu.lua:449).
     return mod.ui.insertBefore(out, "SAVE", {
       label = "RIBBONS",
+      desc = { "Ribbons", "you've won" },
       onSelect = function() mod.ui.push(game, "KantoRibbonsParty") end,
     })
   end)

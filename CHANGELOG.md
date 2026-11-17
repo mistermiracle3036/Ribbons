@@ -14,6 +14,8 @@
 - Red, Blue and Yellow are unchanged. Their version of this screen takes
   its colours from the game rather than choosing them, so the new
   black-on-white layout is not this mod's to impose there.
+- **The RIBBONS row in the START menu now describes itself**, the way
+  every built-in row does, if you have MENU ACCOUNT turned on.
 
 ## 0.24.2
 
