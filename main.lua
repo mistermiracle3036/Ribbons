@@ -1081,7 +1081,7 @@ return function(mod)
 
   -- kept in lockstep with manifest.json's version (release checklist
   -- item 1); other mods and the load log read this
-  mod.exports.version = "0.25.0"
+  mod.exports.version = "0.25.1"
   mod.exports.hasRibbon = hasRibbon
   mod.exports.catalog = catalog
 
@@ -1396,10 +1396,26 @@ return function(mod)
       local ty = 3 + n * 2
       local quad = ribbonQuads and ribbonQuads[entry.cell]
       if img and quad then
-        -- untinted here on purpose: the mock is black on white, and the
-        -- per-ribbon colour is the SUMMARY page's language, not this one
-        love.graphics.setColor(0, 0, 0, 1)
+        -- TINTED, like the summary page and like the mock, and never at
+        -- setColor(0,0,0). Two things the first engine captures taught:
+        --   * black crushes all three greys (outline 16, shade 96, fill
+        --     176) to one value, so every icon became a featureless blob
+        --     and Cool / Cool Super / Cool Hyper were indistinguishable;
+        --   * untinted is not enough either. SHAPE carries the category,
+        --     but the four ranks of a category SHARE one medallion, so
+        --     only the per-rank colour separates them -- which is what
+        --     the mock shows: bronze, silver, gold, iridescent down the
+        --     Cool rows.
+        -- Gen 1 never reaches here (this whole arm is generation == 2),
+        -- so the no-tint-on-Gen-1 rule is not at stake.
+        local tint = entry.def.color
+        if type(tint) == "table" and #tint == 3 then
+          love.graphics.setColor(tint[1] / 255, tint[2] / 255, tint[3] / 255, 1)
+        else
+          love.graphics.setColor(1, 1, 1, 1)
+        end
         love.graphics.draw(img, quad, 2, ty * 8)
+        love.graphics.setColor(0, 0, 0, 1)
       end
       if first + n == cur then Chrome.cursor(2, ty) end
       Chrome.print(fitNameCols(entry.def, 16), 3, ty)

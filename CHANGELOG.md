@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.25.1
+
+- **The ribbon icons in the list are drawn properly.** In 0.25.0 they
+  came out as solid black shapes with no detail, which made the four
+  ranks of a contest ribbon impossible to tell apart. They now show
+  their own colours, the way they do on the summary page.
+
 ## 0.25.0
 
 **The ribbons list is laid out properly now — on Gold, Silver and Crystal.**

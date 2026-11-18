@@ -1,0 +1,6 @@
+# The capture lab's working copies: a whole engine tree plus the Crystal
+# cache, and every run's output. Rebuilt by tests/lab/setup.py; never
+# committed.
+tests/lab/game/
+tests/lab/runs/
+tests/lab/snapshot.json
