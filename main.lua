@@ -528,10 +528,23 @@ return function(mod)
 
   local Stats = require("src.pokemon.Stats")
 
+  -- Two ways to be shiny now, and the ribbon honours both.
+  --
+  -- The DV spread is the original: Gen 1 has no shiny flag, so "shiny" there
+  -- IS the spread. Gen 2 added a real one -- Mon.lua's shiny.roll, a name
+  -- "Gen 2 invents" (Mon.lua:588) -- and a mod answering that hook can make
+  -- a Pokemon shiny while its DVs are an ordinary spread. Modern Battles'
+  -- SPLIT DVS does exactly that, with its own 1-in-4096 roll.
+  --
+  -- NOT gated on the generation, and not on Modern Battles being installed.
+  -- mon.shiny is simply nil on Gen 1, so reading it there changes nothing --
+  -- capability, not a version check, which is this project's rule. Pokemon
+  -- Snag reads it the same way.
   local function syncShiny(save)
     for _, mon in ipairs(eachMon(save)) do
-      if Stats.isShiny(mon.dvs) then
-        awardRibbon(mon, "SHINY", "shiny DV spread")
+      if mon.shiny == true or Stats.isShiny(mon.dvs) then
+        awardRibbon(mon, "SHINY",
+          mon.shiny == true and "shiny flag" or "shiny DV spread")
       end
     end
   end
@@ -1081,7 +1094,7 @@ return function(mod)
 
   -- kept in lockstep with manifest.json's version (release checklist
   -- item 1); other mods and the load log read this
-  mod.exports.version = "0.25.1"
+  mod.exports.version = "0.25.2"
   mod.exports.hasRibbon = hasRibbon
   mod.exports.catalog = catalog
 

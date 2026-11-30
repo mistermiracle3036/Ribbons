@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.25.2
+
+- **The Shiny Ribbon now goes to any Pokémon the game calls shiny**, not
+  only one with the rare DV spread. If another mod gives you shininess
+  as its own roll — Modern Battles' SPLIT DVS does — that Pokémon gets
+  the ribbon too. It applies to Pokémon you already have, and nothing
+  changes for a shiny earned the old way.
+
 ## 0.25.1
 
 - **The ribbon icons in the list are drawn properly.** In 0.25.0 they
