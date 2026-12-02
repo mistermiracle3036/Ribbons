@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.25.4
+
+- **Pokémon in later PC boxes earn their ribbons again.** If you had
+  used a box further along (say Box 14) while an earlier one was never
+  opened, nothing past the unopened box was checked for ribbons. Every
+  box is checked now, and anything those Pokémon already qualified for
+  arrives the next time you load.
+
 ## 0.25.3
 
 - **The Shiny Ribbon follows the shiny star.** A Pokémon the game says

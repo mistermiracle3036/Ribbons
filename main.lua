@@ -118,8 +118,19 @@ return function(mod)
   local function eachMon(save)
     local out = {}
     for _, mon in ipairs(save.party or {}) do out[#out + 1] = mon end
-    for _, box in ipairs(save.boxes or {}) do
-      for _, mon in ipairs(box) do out[#out + 1] = mon end
+    -- Boxes are created on demand (Gen 2 Boxes.box, engine v0.4.8
+    -- src/core/gen2/Boxes.lua:77-84), so save.boxes can have holes -- Box 14
+    -- used while Box 7 never was. ipairs stopped at the first hole and every
+    -- box after it was never synced. Walk the
+    -- keys that exist, in box order, as the engine's own Mon.eachSaveMon
+    -- does with pairs.
+    local keys = {}
+    for k, box in pairs(save.boxes or {}) do
+      if type(k) == "number" and type(box) == "table" then keys[#keys + 1] = k end
+    end
+    table.sort(keys)
+    for _, k in ipairs(keys) do
+      for _, mon in ipairs(save.boxes[k]) do out[#out + 1] = mon end
     end
     return out
   end
@@ -1105,7 +1116,7 @@ return function(mod)
 
   -- kept in lockstep with manifest.json's version (release checklist
   -- item 1); other mods and the load log read this
-  mod.exports.version = "0.25.3"
+  mod.exports.version = "0.25.4"
   mod.exports.hasRibbon = hasRibbon
   mod.exports.catalog = catalog
 
