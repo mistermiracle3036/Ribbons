@@ -540,9 +540,20 @@ return function(mod)
   -- mon.shiny is simply nil on Gen 1, so reading it there changes nothing --
   -- capability, not a version check, which is this project's rule. Pokemon
   -- Snag reads it the same way.
+  --
+  -- The flag decides whenever it is there; the spread only when it is not
+  --. An explicit `shiny = false` is the engine
+  -- saying "not shiny" -- SPLIT DVS keeps a shiny-looking spread on a
+  -- Pokemon whose own roll failed, and the summary shows no star. Same
+  -- order as the engine's UnifiedRecords.shinyOf (src/mods/UnifiedRecords.lua:31-32).
+  local function isShinyMon(mon)
+    if mon.shiny ~= nil then return mon.shiny == true end
+    return Stats.isShiny(mon.dvs)
+  end
+
   local function syncShiny(save)
     for _, mon in ipairs(eachMon(save)) do
-      if mon.shiny == true or Stats.isShiny(mon.dvs) then
+      if isShinyMon(mon) then
         awardRibbon(mon, "SHINY",
           mon.shiny == true and "shiny flag" or "shiny DV spread")
       end
@@ -1094,7 +1105,7 @@ return function(mod)
 
   -- kept in lockstep with manifest.json's version (release checklist
   -- item 1); other mods and the load log read this
-  mod.exports.version = "0.25.2"
+  mod.exports.version = "0.25.3"
   mod.exports.hasRibbon = hasRibbon
   mod.exports.catalog = catalog
 

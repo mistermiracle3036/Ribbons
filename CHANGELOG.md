@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.25.3
+
+- **The Shiny Ribbon follows the shiny star.** A Pokémon the game says
+  is not shiny no longer earns it, even when its DVs happen to be the
+  rare spread — under Modern Battles' SPLIT DVS a Pokémon can have that
+  spread without being shiny, and the summary shows no star. On Red,
+  Blue and Yellow, where there is no star, the DV spread still decides.
+- The README's ribbon table now says this.
+
 ## 0.25.2
 
 - **The Shiny Ribbon now goes to any Pokémon the game calls shiny**, not

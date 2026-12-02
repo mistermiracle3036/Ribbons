@@ -60,7 +60,7 @@ their original art. The original four-row ribbons interface is restored.
 | Legend | Beat the Champion with zero party faints | No |
 | Earth | One Pokémon wins 100 battles in the active slot | No |
 | Warrior | One Pokémon wins 250 battles in the active slot | No |
-| Shiny | Born with the rare "virtual shiny" DV spread | Yes |
+| Shiny | Shiny in the game's eyes: the summary's shiny star on Gold, Silver and Crystal (another mod's own shiny roll counts); on Red, Blue and Yellow, the rare "virtual shiny" DV spread | Yes |
 | Fossil | A fossil Pokémon revived by you | Yes |
 | Best Friends | Max happiness — native on Gen 2; on Gen 1 it needs [Happiness](https://github.com/thorkdev/gen1recomp-happiness)§ | Yes |
 | Winning | In the party for a 10-battle win streak | No |
