@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.25.5
+
+- **Eggs no longer give away a surprise.** An Egg earns no ribbons until
+  it hatches — before, an Egg that would hatch shiny already showed the
+  Shiny Ribbon. It gets its ribbons the moment it hatches. In START → RIBBONS an Egg shows no count and does not open,
+  the same as its summary, which has no ribbon page.
+
 ## 0.25.4
 
 - **Pokémon in later PC boxes earn their ribbons again.** If you had

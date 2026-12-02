@@ -115,9 +115,22 @@ return function(mod)
   -- every mon in the save, party first: the party is both the likelier
   -- home for a starter and the tiebreak we want if a save somehow has
   -- two equally valid candidates
+  --
+  -- An Egg is not in the list: it earns nothing
+  -- until it hatches, and the next sync after hatching picks it up. An award
+  -- on an Egg told the player it would hatch shiny (or flawless) before it
+  -- did. Breeding marks the slot mon.isEgg (engine v0.4.8
+  -- src/core/gen2/Breeding.lua:174-175, 649).
+  local function isEgg(mon)
+    return type(mon) == "table" and mon.isEgg == true
+  end
+
   local function eachMon(save)
     local out = {}
-    for _, mon in ipairs(save.party or {}) do out[#out + 1] = mon end
+    local function add(mon)
+      if not isEgg(mon) then out[#out + 1] = mon end
+    end
+    for _, mon in ipairs(save.party or {}) do add(mon) end
     -- Boxes are created on demand (Gen 2 Boxes.box, engine v0.4.8
     -- src/core/gen2/Boxes.lua:77-84), so save.boxes can have holes -- Box 14
     -- used while Box 7 never was. ipairs stopped at the first hole and every
@@ -130,7 +143,7 @@ return function(mod)
     end
     table.sort(keys)
     for _, k in ipairs(keys) do
-      for _, mon in ipairs(save.boxes[k]) do out[#out + 1] = mon end
+      for _, mon in ipairs(save.boxes[k]) do add(mon) end
     end
     return out
   end
@@ -1107,6 +1120,13 @@ return function(mod)
     syncAll(save)
   end)
 
+  -- an Egg earns nothing until it hatches (eachMon skips it), so sync the
+  -- moment it does -- Gen 2 Breeding emits egg.hatched with the new mon in
+  -- the party (engine v0.4.8 src/core/gen2/Breeding.lua:1132-1136). 0.25.5.
+  mod.events:on("egg.hatched", function()
+    syncAll(activeGame and activeGame.save)
+  end)
+
   -- an evolving starter stays the same table, so its ribbon follows it
   -- for free; this only covers a mon that became eligible by evolving
   mod.events:on("pokemon.evolved", function(ev)
@@ -1116,7 +1136,7 @@ return function(mod)
 
   -- kept in lockstep with manifest.json's version (release checklist
   -- item 1); other mods and the load log read this
-  mod.exports.version = "0.25.4"
+  mod.exports.version = "0.25.5"
   mod.exports.hasRibbon = hasRibbon
   mod.exports.catalog = catalog
 
@@ -1141,14 +1161,17 @@ return function(mod)
     new = function(game)
       local rows = {}
       for _, mon in ipairs(game.save.party or {}) do
+        -- an Egg shows no count and opens nothing, like its summary,
+        -- which has no ribbon page (0.25.5)
         rows[#rows + 1] = {
           label = monLabel(mon),
-          right = tostring(ribbonCount(mon)),
+          right = isEgg(mon) and "" or tostring(ribbonCount(mon)),
           value = mon,
         }
       end
       return mod.ui.ListMenu.new(game, "RIBBONS", rows, {
         onChoose = function(item)
+          if isEgg(item.value) then return end
           mod.ui.push(game, "KantoRibbonsDetail", item.value)
         end,
       })

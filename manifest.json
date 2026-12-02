@@ -1,7 +1,7 @@
 {
   "id": "kanto_ribbons",
   "name": "Ribbons",
-  "version": "0.25.4",
+  "version": "0.25.5",
   "games": [
     "gen1",
     "gen2"
