@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.25.6
+
+- **A Shiny Ribbon given by mistake is taken back when you load.** Older
+  versions could give it to a Pokémon with no shiny star, or to an Egg
+  before it hatched. It is now removed from those two, and only those:
+  a Pokémon the game calls shiny keeps it, and an Egg that hatches shiny
+  gets it again at the hatch. Every other ribbon stays where it is.
+
 ## 0.25.5
 
 - **Eggs no longer give away a surprise.** An Egg earns no ribbons until

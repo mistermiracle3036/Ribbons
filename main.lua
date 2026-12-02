@@ -125,10 +125,12 @@ return function(mod)
     return type(mon) == "table" and mon.isEgg == true
   end
 
-  local function eachMon(save)
+  -- withEggs is only for taking a ribbon BACK (syncShiny, 0.25.6); nothing
+  -- is ever awarded through it.
+  local function eachMon(save, withEggs)
     local out = {}
     local function add(mon)
-      if not isEgg(mon) then out[#out + 1] = mon end
+      if withEggs or not isEgg(mon) then out[#out + 1] = mon end
     end
     for _, mon in ipairs(save.party or {}) do add(mon) end
     -- Boxes are created on demand (Gen 2 Boxes.box, engine v0.4.8
@@ -575,7 +577,25 @@ return function(mod)
     return Stats.isShiny(mon.dvs)
   end
 
+  -- Take back a SHINY that 0.25.2 and earlier gave wrongly (0.25.6). Only two cases, both provable from the save: the game says
+  -- the Pokemon is NOT shiny (an explicit shiny = false), or it is still an
+  -- Egg (it earns the ribbon again at the hatch if it hatches shiny). A
+  -- shiny = true Pokemon, and a flagless one judged by its DVs, are never
+  -- touched. Runs on every sync, so it lands on load; it is a no-op once
+  -- the save is clean.
+  local function takeBackShiny(save)
+    for _, mon in ipairs(eachMon(save, true)) do
+      if hasRibbon(mon, "SHINY") and (isEgg(mon) or mon.shiny == false) then
+        mon.ribbons.SHINY = nil
+        mod.log:info("took back Shiny Ribbon from %s (%s)",
+          mon.nickname or mon.species or "?",
+          isEgg(mon) and "still an Egg" or "not shiny")
+      end
+    end
+  end
+
   local function syncShiny(save)
+    takeBackShiny(save)
     for _, mon in ipairs(eachMon(save)) do
       if isShinyMon(mon) then
         awardRibbon(mon, "SHINY",
@@ -1136,7 +1156,7 @@ return function(mod)
 
   -- kept in lockstep with manifest.json's version (release checklist
   -- item 1); other mods and the load log read this
-  mod.exports.version = "0.25.5"
+  mod.exports.version = "0.25.6"
   mod.exports.hasRibbon = hasRibbon
   mod.exports.catalog = catalog
 

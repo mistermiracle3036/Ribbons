@@ -90,5 +90,35 @@ egg.isEgg = nil
 load(save)
 expect("same Pokemon after hatching -> SHINY", shinyOf(egg), true)
 
+-- 4. 0.25.6 take-back on load. Each starts holding a ribbon an older build gave it.
+local keptShiny = { species = "RATTATA", dvs = PLAIN_DVS, shiny = true,
+  ribbons = { SHINY = true } }
+local stripped = { species = "RATTATA", dvs = SHINY_DVS, shiny = false,
+  ribbons = { SHINY = true, RARE = true } }
+local oldEgg = { species = "PICHU", dvs = SHINY_DVS, shiny = true, isEgg = true,
+  ribbons = { SHINY = true } }
+local tradedDv = { species = "RATTATA", dvs = SHINY_DVS, otName = "OTHER",
+  otId = 4242, ribbons = { SHINY = true, TRAVELER = true } }
+local tradedFlag = { species = "RATTATA", dvs = PLAIN_DVS, shiny = true,
+  otName = "OTHER", otId = 4243, ribbons = { SHINY = true } }
+local tradedFalse = { species = "RATTATA", dvs = SHINY_DVS, shiny = false,
+  otName = "OTHER", otId = 4244, ribbons = { SHINY = true } }
+local save4 = { party = { keptShiny, stripped, oldEgg },
+  boxes = { [3] = { tradedDv, tradedFlag, tradedFalse } } }
+load(save4)
+expect("take-back: shiny flag true keeps SHINY", shinyOf(keptShiny), true)
+expect("take-back: shiny false loses SHINY", shinyOf(stripped), false)
+expect("take-back: its other ribbon stays", stripped.ribbons.RARE, true)
+expect("take-back: Egg loses SHINY", shinyOf(oldEgg), false)
+oldEgg.isEgg = nil
+load(save4)
+expect("take-back: that Egg hatched shiny gets it back", shinyOf(oldEgg), true)
+expect("take-back: traded, no flag, shiny DVs keeps SHINY", shinyOf(tradedDv), true)
+expect("take-back: traded keeps TRAVELER", tradedDv.ribbons.TRAVELER, true)
+expect("take-back: traded, flag true keeps SHINY", shinyOf(tradedFlag), true)
+expect("take-back: traded, flag false loses SHINY", shinyOf(tradedFalse), false)
+load(save4)
+expect("take-back: a second load changes nothing", shinyOf(keptShiny) and not shinyOf(stripped), true)
+
 print(fails == 0 and "ALL PASS" or (fails .. " FAILED"))
 os.exit(fails)
