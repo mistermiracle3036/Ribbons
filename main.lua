@@ -1181,7 +1181,7 @@ return function(mod)
 
   -- kept in lockstep with manifest.json's version (release checklist
   -- item 1); other mods and the load log read this
-  mod.exports.version = "0.26.0"
+  mod.exports.version = "0.26.1"
   mod.exports.hasRibbon = hasRibbon
   mod.exports.catalog = catalog
 
@@ -1657,7 +1657,29 @@ return function(mod)
         screenW = (okSize and type(w) == "number") and w or CLASSIC_W
         screenH = (okSize and type(h) == "number") and h or CLASSIC_H
 
-        love.graphics.setColor(1, 1, 1, 1)
+        -- The ground is the DEFAULT BOX PALETTE's first colour, not raw
+        -- white (UI Theme's ANIMA spec, exchange/outbox/ui-theme/
+        -- ANIMA_LOOK_SPEC.md). Under ANIMA that palette entry is the pale
+        -- green paper; with UI Theme absent or set to VANILLA it is the
+        -- game's own white, so this is the same screen as before. No
+        -- dependency and nothing to gate: the mod never asks which theme
+        -- is on, it just draws through the engine's palette and lets UI
+        -- Theme's wraps do the rest.
+        --
+        -- Read EVERY FRAME, as the spec says -- the player can change the
+        -- theme while this screen is open, and a value cached at load
+        -- would strand the old ground.
+        --
+        -- Chrome is Gen 2 only, so Gen 1 keeps literal white: its colour
+        -- comes from the SGB zones beneath anyway, and there is no theme
+        -- there to follow.
+        local gr, gg, gb = 1, 1, 1
+        local pal = Chrome and Chrome.DEFAULT_BOX_PALETTE
+        local paper = type(pal) == "table" and pal[1]
+        if type(paper) == "table" and #paper >= 3 then
+          gr, gg, gb = paper[1] / 255, paper[2] / 255, paper[3] / 255
+        end
+        love.graphics.setColor(gr, gg, gb, 1)
         love.graphics.rectangle("fill", 0, 0, screenW, screenH)
         love.graphics.setColor(0, 0, 0, 1)
 

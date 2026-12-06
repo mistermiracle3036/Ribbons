@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.26.1
+
+- **The ribbons screen follows your UI theme.** With the ANIMA theme on,
+  it sits on the same pale green paper as the rest of the game instead
+  of a white page. With ANIMA off it looks exactly as it did.
+
 ## 0.26.0
 
 - **A thirty-ninth ribbon: the National Ribbon**, for a Shadow Pokémon

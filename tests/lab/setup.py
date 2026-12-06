@@ -37,7 +37,14 @@ if (ROOT / 'snapshot.json').exists() and not args.rebuild:
 
 
 def newest(prefix):
-    builds = sorted(CURRENT.glob(prefix + '-*.zip'))
+    # Sort by VERSION NUMBER, not lexically: '0.1.9' sorts after '0.1.60'
+    # as text and would pin the older build. (The 2026-12-06 miss was a
+    # stale snapshot rather than this, but the trap is real and cheap to
+    # close while here.)
+    def _ver(p):
+        stem = p.stem[len(prefix) + 1:]
+        return [int(n) if n.isdigit() else -1 for n in stem.split('.')]
+    builds = sorted(CURRENT.glob(prefix + '-*.zip'), key=_ver)
     assert builds, f'no {prefix} zip in {CURRENT}'
     return builds[-1]
 
