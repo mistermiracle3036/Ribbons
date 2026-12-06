@@ -594,6 +594,30 @@ return function(mod)
     end
   end
 
+  -- ------- NATIONAL: a purified Shadow Pokemon (contract
+  -- shadow-pokemon-purified)
+  --
+  -- Shadow Pokemon sets mon.purified = true at the shrine and never clears
+  -- it, so this is permanent and retroactive like every other origin
+  -- ribbon -- a Pokemon purified before this shipped gets the ribbon on
+  -- its next save load. Named by the developer's own overhaul design
+  -- (exchange/inbox/gemini-work-orders-2026-12-02/
+  -- shadow_pokemon_overhaul-v1.0.md section 8), which is where "National
+  -- Ribbon" comes from; Gen III gave that ribbon for purifying a Shadow
+  -- Pokemon too.
+  --
+  -- Ungated, like every reader here: it never asks whether Shadow Pokemon
+  -- is installed, only whether the field is there. `== true` and not
+  -- truthiness, so a stray string or number from some other writer awards
+  -- nothing.
+  local function syncPurified(save)
+    for _, mon in ipairs(eachMon(save)) do
+      if mon.purified == true then
+        awardRibbon(mon, "NATIONAL", "purified Shadow Pokemon")
+      end
+    end
+  end
+
   local function syncShiny(save)
     takeBackShiny(save)
     for _, mon in ipairs(eachMon(save)) do
@@ -1021,6 +1045,7 @@ return function(mod)
     syncTraveler(save)
     syncEffort(save)
     syncShiny(save)
+    syncPurified(save)
     syncFossil(save)
     syncHallOfFame(save)
     syncLegend(save)
@@ -1156,7 +1181,7 @@ return function(mod)
 
   -- kept in lockstep with manifest.json's version (release checklist
   -- item 1); other mods and the load log read this
-  mod.exports.version = "0.25.6"
+  mod.exports.version = "0.26.0"
   mod.exports.hasRibbon = hasRibbon
   mod.exports.catalog = catalog
 

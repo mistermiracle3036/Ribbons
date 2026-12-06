@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.26.0
+
+- **A thirty-ninth ribbon: the National Ribbon**, for a Shadow Pokémon
+  you have purified. It appears on any Pokémon already purified, not
+  only ones purified from now on, and it stays with them for good.
+- Needs the **Shadow Pokemon** mod to be earned, naturally — but nothing
+  changes if you don't have it, and the ribbon turns up by itself if you
+  add it later.
+
 ## 0.25.6
 
 - **A Shiny Ribbon given by mistake is taken back when you load.** Older

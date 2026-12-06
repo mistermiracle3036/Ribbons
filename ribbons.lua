@@ -369,4 +369,19 @@ return {
     detail = "Won a Master rank\nTOUGH CONTEST.",
     color = { 205, 145, 240 }, -- iridescent
   },
+
+  -- A Shadow Pokemon brought back. Gen III gave the National Ribbon for
+  -- exactly this, and the developer's Shadow Pokemon overhaul design names
+  -- it (section 8: mon.purified == true -> National Ribbon). Contract
+  -- shadow-pokemon-purified; Shadow Pokemon sets the field at the shrine
+  -- and never clears it, so this is permanent like every other origin
+  -- ribbon. A sunburst, because nothing else here is a radiant disc.
+  {
+    id = "NATIONAL",
+    name = "National Ribbon",
+    short = "National",
+    description = "Purified.",
+    detail = "A Shadow POKeMON\nset right again.",
+    color = { 200, 240, 235 }, -- clean light, nothing else is teal
+  },
 }
