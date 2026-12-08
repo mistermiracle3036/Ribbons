@@ -1,11 +1,12 @@
 # Changelog
 
-## 0.26.3
+## 0.26.4
 
 **Updating from 0.24.1?** Here is everything since the last release:
 
 - **A new National Ribbon** for a Shadow Pokémon you have purified (with
-  the Shadow Pokemon mod), including ones purified before you updated.
+  the Shadow Pokemon mod), including ones purified before you updated,
+  and ones already sitting in the Day-Care.
 - **The ribbons list is laid out properly** on Gold, Silver and Crystal:
   one ribbon per row, with what it was won for in the game's text box,
   icons in their own colours, and a description on the START row.
@@ -13,9 +14,22 @@
   when that theme is on.
 - **The Shiny Ribbon follows the shiny star**, including shininess from
   other mods, and one given by mistake is taken back when you load.
-- **Eggs earn no ribbons until they hatch**, and Pokémon in later PC
-  boxes earn theirs again.
+- **Eggs earn no ribbons until they hatch**, from any source (battle
+  streaks, trades, the Celadon shop), and Pokémon in later PC boxes earn
+  theirs again.
 - **Ribbons survive the Day-Care** on Gold, Silver and Crystal.
+
+New in this version:
+
+- A purified Pokémon that was already in the Day-Care when you updated
+  now gets its National Ribbon there.
+- An Egg can no longer pick up a ribbon from a battle streak or the
+  Celadon shop. With an Egg at the front, the shop asks you to bring a
+  Pokémon out front and takes no money.
+- The ribbons screen opens on the right paper colour straight after you
+  change UI theme, even when it has no ribbons to show.
+
+## 0.26.3
 
 New in this version: the Day-Care helper this mod shares with others is
 updated, so a Shadow Pokémon left there keeps its hidden moves when

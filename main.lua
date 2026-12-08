@@ -103,8 +103,12 @@ return function(mod)
     return false
   end
 
+  local function isEgg(mon)
+    return type(mon) == "table" and mon.isEgg == true
+  end
+
   local function awardRibbon(mon, id, why)
-    if not mon or hasRibbon(mon, id) then return false end
+    if not mon or isEgg(mon) or hasRibbon(mon, id) then return false end
     mon.ribbons = mon.ribbons or {}
     mon.ribbons[id] = true
     mod.log:info("awarded %s to %s (%s)", ribbonName(id),
@@ -121,10 +125,6 @@ return function(mod)
   -- on an Egg told the player it would hatch shiny (or flawless) before it
   -- did. Breeding marks the slot mon.isEgg (engine v0.4.8
   -- src/core/gen2/Breeding.lua:174-175, 649).
-  local function isEgg(mon)
-    return type(mon) == "table" and mon.isEgg == true
-  end
-
   -- withEggs is only for taking a ribbon BACK (syncShiny, 0.25.6); nothing
   -- is ever awarded through it.
   local function eachMon(save, withEggs)
@@ -607,11 +607,20 @@ return function(mod)
   -- is installed, only whether the field is there. `== true` and not
   -- truthiness, so a stray string or number from some other writer awards
   -- nothing.
+  local function awardPurified(mon)
+    if type(mon) == "table" and mon.purified == true then
+      awardRibbon(mon, "NATIONAL", "purified Shadow Pokemon")
+    end
+  end
+
   local function syncPurified(save)
-    for _, mon in ipairs(eachMon(save)) do
-      if mon.purified == true then
-        awardRibbon(mon, "NATIONAL", "purified Shadow Pokemon")
-      end
+    for _, mon in ipairs(eachMon(save)) do awardPurified(mon) end
+    -- Parents can already be deposited when an older Crystal save is loaded.
+    -- Only NATIONAL needs this lookup. The shared helper handles withdrawal.
+    local dc = save.dayCare
+    if type(dc) == "table" then
+      if type(dc.man) == "table" then awardPurified(dc.man.mon) end
+      if type(dc.lady) == "table" then awardPurified(dc.lady.mon) end
     end
   end
 
@@ -816,7 +825,7 @@ return function(mod)
       local lead = save.party and save.party[1]
       ctx.lastCheck = false
       local function say(line) ctx.game.krShopLine = line end
-      if not lead then
+      if not lead or isEgg(lead) then
         say("No POKeMON?\nBring your lead\nout front, meow.")
         return
       end
@@ -1178,7 +1187,7 @@ return function(mod)
 
   -- kept in lockstep with manifest.json's version (release checklist
   -- item 1); other mods and the load log read this
-  mod.exports.version = "0.26.3"
+  mod.exports.version = "0.26.4"
   mod.exports.hasRibbon = hasRibbon
   mod.exports.catalog = catalog
 
@@ -1683,6 +1692,12 @@ return function(mod)
         -- Chrome is Gen 2 only, so Gen 1 keeps literal white: its colour
         -- comes from the SGB zones beneath anyway, and there is no theme
         -- there to follow.
+        if crystal then
+          -- UI Theme refreshes the shared paper on paletteFill. A zero-area
+          -- fill syncs even an empty page. Keep the existing RGB ground
+          -- below independent of shader availability and colour ramps.
+          Chrome.paletteFill(0, 0, 0, 0)
+        end
         local gr, gg, gb = 1, 1, 1
         local pal = Chrome and Chrome.DEFAULT_BOX_PALETTE
         local paper = type(pal) == "table" and pal[1]

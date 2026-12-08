@@ -5,7 +5,8 @@
     python tests/lab/run.py ribbons_list
 
 Cases (the list-with-text-box layout):
-  ribbons_list  KantoRibbonsDetail on a Pokemon carrying many ribbons
+  ribbons_list   KantoRibbonsDetail on a Pokemon carrying many ribbons
+  ribbons_anima  check the actual GBC panel paper under ANIMA and VANILLA
 
 Adapted from Trophy-Case/tests/lab, whose common.lua and
 prelude.lua are copied here unchanged -- read out of that repo, written
@@ -22,7 +23,7 @@ ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parents[1]
 WORK = REPO.parent
 LOVE = Path.home() / 'Documents/Codex/2026-09-04/wo/work/love/lovec.exe'
-CASES = ['ribbons_list']
+CASES = ['ribbons_list', 'ribbons_anima']
 
 sys.path.insert(0, str(WORK / 'exchange'))
 from offscreen import popen_hidden            # noqa: E402
