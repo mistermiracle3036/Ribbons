@@ -586,4 +586,41 @@ catalog[#catalog + 1] = {
   color = { 235, 160, 215 },
 }
 
+-- Group 3 (0.26.8): battle ribbons, earned in Crystal's own Battle Tower
+-- (one room = 7 trainers) or, for Double/Pair, from Double-Battles-Crystal's
+-- mon.doublesWins / mon.tagWins. Numbers: Desk kr-followups-2026-12-08 Q9
+-- "As proposed"; names Q10 "Approve these names".
+local BATTLE = {
+  { "ABILITY", "Ability Ribbon", "Ability", "Tower room won.",
+    "Cleared a room\nin BATTLE TOWER.", { 190, 120, 70 } },
+  { "GREAT_ABILITY", "Great Ability Ribbon", "Great Ability", "Seven rooms won.",
+    "Cleared 7 rooms\nin BATTLE TOWER.", { 185, 195, 205 } },
+  { "DOUBLE_ABILITY", "Double Ability Ribbon", "Double Ability", "Doubles ace.",
+    "Won 7 Double\nBattles.", { 235, 190, 70 } },
+  { "MULTI_ABILITY", "Multi Ability Ribbon", "Multi Ability", "Mixed team win.",
+    "Cleared a room\nwith 3 types.", { 120, 200, 120 } },
+  { "PAIR_ABILITY", "Pair Ability Ribbon", "Pair Ability", "Tag team win.",
+    "Won a battle with\na partner.", { 240, 140, 175 } },
+  { "WORLD_ABILITY", "World Ability Ribbon", "World Ability", "Top room ace.",
+    "Cleared 7 rooms\nat level 100.", { 95, 180, 220 } },
+  { "SKILLFUL_BATTLER", "Skillful Battler Ribbon", "Skillful Battler", "14 in a row.",
+    "Won 14 in a row\nin BATTLE TOWER.", { 185, 195, 205 } },
+  { "TREE_GREAT", "Battle Tree Great Ribbon", "Tree Great", "21 in a row.",
+    "Won 21 in a row\nin BATTLE TOWER.", { 120, 190, 110 } },
+  { "EXPERT_BATTLER", "Expert Battler Ribbon", "Expert Battler", "35 in a row.",
+    "Won 35 in a row\nin BATTLE TOWER.", { 235, 190, 70 } },
+  { "TREE_MASTER", "Battle Tree Master Ribbon", "Tree Master", "49 in a row.",
+    "Won 49 in a row\nin BATTLE TOWER.", { 205, 145, 240 } },
+  { "TOWER_MASTER", "Tower Master Ribbon", "Tower Master", "70 in a row.",
+    "Won 70 in a row\nin BATTLE TOWER.", { 205, 145, 240 } },
+  { "ROYAL_MASTER", "Battle Royal Master Ribbon", "Royal Master", "10 in a row.",
+    "Won 10 in a row,\nno items used.", { 225, 120, 185 } },
+}
+for _, b in ipairs(BATTLE) do
+  catalog[#catalog + 1] = {
+    id = b[1], name = b[2], short = b[3], description = b[4],
+    detail = b[5], color = b[6],
+  }
+end
+
 return catalog

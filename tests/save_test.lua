@@ -334,5 +334,69 @@ for _, def in ipairs(mod.exports.catalog) do
 end
 expect("catalog: group 5 sits after the marks (cells never move)", ribbonsAfterMarks, true)
 
+-- 0.26.8 (REQUESTS 2026 group 3): Battle Tower ribbons, Double / Pair.
+local towerData = { pokemon = {
+  CHARIZARD = { types = { "FIRE", "FLYING" } }, VAPOREON = { types = { "WATER" } },
+  JOLTEON = { types = { "ELECTRIC" } }, GYARADOS = { types = { "WATER", "FLYING" } } } }
+local t1 = { species = "CHARIZARD", level = 100 }
+local t2 = { species = "VAPOREON", level = 100 }
+local t3 = { species = "JOLTEON", level = 100 }
+local tSave = { party = { t1, t2, t3 }, boxes = {}, battleTower = { streak = 0, levelGroup = 10 } }
+load(tSave)
+local towerBattle = { inBattleTowerBattle = true, data = towerData }
+local function towerWin()
+  tSave.battleTower.streak = tSave.battleTower.streak % 7 + 1 -- BattleTower.beginBattle
+  emit("battle.ended", { battle = towerBattle, result = "win" })
+end
+for _ = 1, 6 do towerWin() end
+expect("tower: 6 wins is not a room", has(t1, "ABILITY"), false)
+towerWin()
+expect("tower: the 7th win clears a room", has(t1, "ABILITY") and has(t3, "ABILITY"), true)
+expect("tower: room with 3 types", has(t2, "MULTI_ABILITY"), true)
+expect("tower: one room is not Great Ability", has(t1, "GREAT_ABILITY"), false)
+for _ = 1, 3 do towerWin() end
+expect("tower: 10 in a row, Royal Master", has(t1, "ROYAL_MASTER"), true)
+expect("tower: 10 in a row is not Skillful", has(t1, "SKILLFUL_BATTLER"), false)
+emit("battle.ended", { battle = { inBattleTowerBattle = false }, result = "lose" })
+expect("tower: an outside loss keeps the streak", t1.krTowerStreak, 10)
+for _ = 1, 4 do towerWin() end
+expect("tower: 14 in a row, Skillful Battler", has(t1, "SKILLFUL_BATTLER"), true)
+tSave = codec.decode(codec.encode(tSave))
+load(tSave)
+t1 = tSave.party[1]
+expect("tower: the streak survives a save", t1.krTowerStreak, 14)
+for _ = 1, 35 do towerWin() end
+expect("tower: 49 in a row, Tree Master", has(t1, "TREE_MASTER"), true)
+expect("tower: 7 rooms, Great Ability", has(t1, "GREAT_ABILITY"), true)
+expect("tower: 7 rooms at level 100, World Ability", has(t1, "WORLD_ABILITY"), true)
+expect("tower: 49 is not Tower Master", has(t1, "TOWER_MASTER"), false)
+emit("battle.ended", { battle = towerBattle, result = "lose" })
+expect("tower: a Tower loss ends the streak", t1.krTowerStreak, 0)
+for _ = 1, 21 do towerWin() end
+expect("tower: 21 after a loss is not Tower Master", has(t1, "TOWER_MASTER"), false)
+for _ = 1, 49 do towerWin() end
+expect("tower: 70 in a row, Tower Master", has(t1, "TOWER_MASTER"), true)
+-- shared type: no Multi Ability; low room: no World Ability
+local u1 = { species = "CHARIZARD" }
+local u2 = { species = "GYARADOS" }
+local u3 = { species = "JOLTEON" }
+local uSave = { party = { u1, u2, u3 }, boxes = {}, battleTower = { streak = 0, levelGroup = 5 } }
+load(uSave)
+tSave = uSave
+for _ = 1, 49 do towerWin() end
+expect("tower: two FLYING types is not 3 types", has(u1, "MULTI_ABILITY"), false)
+expect("tower: rooms below level 100 are not World", has(u1, "WORLD_ABILITY"), false)
+expect("tower: rooms below level 100 still count for Great", has(u1, "GREAT_ABILITY"), true)
+-- Double / Pair, written by Double-Battles-Crystal
+local d6 = { species = "PLUSLE", doublesWins = 6 }
+local d7 = { species = "MINUN", doublesWins = 7, tagWins = 1 }
+local dStr = { species = "PIKACHU", doublesWins = "lots", tagWins = 0 }
+local dSave = { party = { d6, d7, dStr }, boxes = {} }
+load(dSave)
+expect("double: 6 wins is not enough", has(d6, "DOUBLE_ABILITY"), false)
+expect("double: 7 wins", has(d7, "DOUBLE_ABILITY"), true)
+expect("pair: one tag win", has(d7, "PAIR_ABILITY"), true)
+expect("double: a string count awards nothing", dStr.ribbons, nil)
+
 print(fails == 0 and "ALL PASS" or (fails .. " FAILED"))
 os.exit(fails)

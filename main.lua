@@ -868,6 +868,103 @@ return function(mod)
     end
   end
 
+  -- ------- BATTLE RIBBONS (group 3, 0.26.8): Crystal's own Battle Tower.
+  -- Desk kr-followups-2026-12-08 Q9 "As proposed": Ability = clear 1 room,
+  -- Great Ability = 7 rooms in total, Skillful 14 / Tree Great 21 / Expert
+  -- 35 / Tree Master 49 / Tower Master 70 wins in a row; Multi = a room with
+  -- three Pokemon of three different types; World = 7 rooms at level 100;
+  -- Royal Master = 10 in a row without an item (the Tower refuses the PACK
+  -- outright, engine/src/ui/gen2/BattleState.lua TEXT_ITEMS_CANT_BE_USED,
+  -- so every Tower win is item-free). One room is 7 trainers; the engine
+  -- steps save.battleTower.streak BEFORE each battle (BattleTower.beginBattle),
+  -- so a win that leaves it on 7 cleared the room. Counted per Pokemon on
+  -- the party that fought (the Tower party IS save.party, 3 Pokemon), from
+  -- this version on: Tower wins before 0.26.8 are not known.
+  local TOWER_ROOM = 7
+  local TOWER_TOP_GROUP = 10 -- the level 100 room
+  local TOWER_STREAKS = {
+    { at = 10, id = "ROYAL_MASTER" },
+    { at = 14, id = "SKILLFUL_BATTLER" },
+    { at = 21, id = "TREE_GREAT" },
+    { at = 35, id = "EXPERT_BATTLER" },
+    { at = 49, id = "TREE_MASTER" },
+    { at = 70, id = "TOWER_MASTER" },
+  }
+
+  -- "Three different types": no type is shared by two of the three.
+  local function threeTypes(battle, party)
+    if #party ~= 3 or not (battle and battle.data and battle.data.pokemon) then
+      return false
+    end
+    local seen = {}
+    for _, mon in ipairs(party) do
+      local def = battle.data.pokemon[mon.species]
+      local types = def and def.types
+      if type(types) ~= "table" or not types[1] then return false end
+      local own = {}
+      for _, t in ipairs(types) do
+        if not own[t] then
+          if seen[t] then return false end
+          own[t], seen[t] = true, true
+        end
+      end
+    end
+    return true
+  end
+
+  local function towerBattleEnded(save, battle, result)
+    if not (save and battle and battle.inBattleTowerBattle) then return end
+    local party = {}
+    for _, mon in ipairs(save.party or {}) do
+      if type(mon) == "table" and not isEgg(mon) then party[#party + 1] = mon end
+    end
+    if result ~= "win" then
+      for _, mon in ipairs(party) do mon.krTowerStreak = 0 end
+      return
+    end
+    local tower = save.battleTower or {}
+    local cleared = (tonumber(tower.streak) or 0) >= TOWER_ROOM
+    local top = (tonumber(tower.levelGroup) or 0) >= TOWER_TOP_GROUP
+    local mixed = cleared and threeTypes(battle, party)
+    for _, mon in ipairs(party) do
+      mon.krTowerStreak = (tonumber(mon.krTowerStreak) or 0) + 1
+      for _, s in ipairs(TOWER_STREAKS) do
+        if mon.krTowerStreak >= s.at then
+          awardRibbon(mon, s.id, s.at .. " Tower wins in a row")
+        end
+      end
+      if cleared then
+        mon.krTowerRooms = (tonumber(mon.krTowerRooms) or 0) + 1
+        awardRibbon(mon, "ABILITY", "Tower room cleared")
+        if mon.krTowerRooms >= 7 then
+          awardRibbon(mon, "GREAT_ABILITY", "7 Tower rooms cleared")
+        end
+        if top then
+          mon.krTowerTopRooms = (tonumber(mon.krTowerTopRooms) or 0) + 1
+          if mon.krTowerTopRooms >= 7 then
+            awardRibbon(mon, "WORLD_ABILITY", "7 level 100 rooms cleared")
+          end
+        end
+        if mixed then awardRibbon(mon, "MULTI_ABILITY", "room with 3 types") end
+      end
+    end
+  end
+
+  -- Double / Pair: Double-Battles-Crystal writes mon.doublesWins and
+  -- mon.tagWins (names approved, Desk Q10; exchange/CONTRACTS.md
+  -- doubles-wins). Read ungated and retroactive, like contestRanks.
+  local DOUBLE_WINS, TAG_WINS = 7, 1
+  local function syncDoubles(save)
+    for _, mon in ipairs(eachMon(save)) do
+      if (tonumber(mon.doublesWins) or 0) >= DOUBLE_WINS then
+        awardRibbon(mon, "DOUBLE_ABILITY", "7 doubles wins")
+      end
+      if (tonumber(mon.tagWins) or 0) >= TAG_WINS then
+        awardRibbon(mon, "PAIR_ABILITY", "tag battle won")
+      end
+    end
+  end
+
   local function syncMarks(save)
     local lo, hi = lengthBounds()
     for _, mon in ipairs(eachMon(save)) do
@@ -1358,6 +1455,7 @@ return function(mod)
     syncBestFriends(save)
     syncContest(save)
     syncLaterContests(save) -- after syncContest: reads the Gen 3 MASTERs it awards
+    syncDoubles(save)
     syncMarks(save)
     devAwardAllToLead(save)
   end
@@ -1402,8 +1500,10 @@ return function(mod)
     rollMarks(ev and ev.mon, ev and ev.battle, game and game.save, lastMapId)
   end)
 
-  mod.events:on("battle.ended", function()
-    countPartyBattle(activeGame and activeGame.save)
+  mod.events:on("battle.ended", function(ev)
+    local save = activeGame and activeGame.save
+    countPartyBattle(save)
+    towerBattleEnded(save, ev and ev.battle, ev and ev.result)
   end)
 
   -- Gold map ids are the map-name strings ("SILVER_CAVE_ROOM_3"); Red is in
@@ -1500,7 +1600,7 @@ return function(mod)
 
   -- kept in lockstep with manifest.json's version (release checklist
   -- item 1); other mods and the load log read this
-  mod.exports.version = "0.26.7"
+  mod.exports.version = "0.26.8"
   mod.exports.hasRibbon = hasRibbon
   mod.exports.catalog = catalog
 

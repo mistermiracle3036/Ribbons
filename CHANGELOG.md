@@ -1,9 +1,11 @@
 # Changelog
 
-## 0.26.7
+## 0.26.8
 
 **Updating from 0.24.1?** Here is everything since the last release:
 
+- **12 battle ribbons**, earned in Crystal's Battle Tower and in double
+  battles.
 - **27 more contest ribbons**: the 20 Sinnoh Super Contest ribbons, the
   five Kalos category Masters, Contest Star and Twinkling Star.
 - **Marks**: 53 marks from the newer games, shown on the Ribbons page.
@@ -31,6 +33,24 @@
 - **Ribbons survive the Day-Care** on Gold, Silver and Crystal.
 
 New in this version:
+
+- **Battle Tower ribbons** for the three Pokémon that fight in Crystal's
+  Battle Tower (a room is seven trainers):
+  - **Ability** for clearing a room, and **Great Ability** for seven rooms.
+  - **World Ability** for seven rooms at level 100.
+  - **Multi Ability** for clearing a room with three Pokémon that share no
+    type.
+  - Wins in a row: **Battle Royal Master** at 10 (no items can be used in
+    the Tower), **Skillful Battler** at 14, **Battle Tree Great** at 21,
+    **Expert Battler** at 35, **Battle Tree Master** at 49 and **Tower
+    Master** at 70. A loss in the Tower starts the count again.
+  - Tower wins are counted from this version on; earlier wins are not
+    known.
+- **Double Ability** after 7 double battle wins, and **Pair Ability** after
+  a tag battle won beside a partner. Both arrive once Double Battles
+  records those wins, including on wins it recorded before you updated.
+
+## 0.26.7
 
 - **Sinnoh Super Contest ribbons** (Normal, Great, Ultra and Master in
   each of the five kinds), once Contest Everywhere records your wins, and
