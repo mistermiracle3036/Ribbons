@@ -398,5 +398,46 @@ expect("double: 7 wins", has(d7, "DOUBLE_ABILITY"), true)
 expect("pair: one tag win", has(d7, "PAIR_ABILITY"), true)
 expect("double: a string count awards nothing", dStr.ribbons, nil)
 
+-- 0.26.9 (REQUESTS 2026 groups 1 and 7): the Celadon MEOWTH's free ribbons.
+expect("artist: a Kanto Contests MASTER", has(s3, "ARTIST"), true)
+expect("artist: Sinnoh ranks alone are not Kanto", has(s1, "ARTIST"), false)
+local gift = mod.exports._meowthGift
+store.birthday = { month = 3, day = 3 }
+local g1 = { species = "EEVEE" }
+local gSave = { party = { g1 }, boxes = {} }
+local _, got = gift(gSave, { month = 1, day = 1, wday = 2 }, 1)
+expect("meowth: Monday JAN 1 gives Alert and World", #got == 2 and has(g1, "ALERT") and has(g1, "WORLD"), true)
+_, got = gift(gSave, { month = 1, day = 1, wday = 2 }, 1)
+expect("meowth: once per Pokemon", #got, 0)
+_, got = gift(gSave, { month = 3, day = 3, wday = 3 }, 2)
+expect("meowth: birthday", has(g1, "BIRTHDAY") and has(g1, "SHOCK"), true)
+_, got = gift(gSave, { month = 8, day = 1, wday = 7 }, 6)
+expect("meowth: AUG 1 Saturday: Souvenir, Battle Champion, Snooze", #got == 3
+  and has(g1, "SOUVENIR") and has(g1, "BATTLE_CHAMPION") and has(g1, "SNOOZE"), true)
+_, got = gift(gSave, { month = 8, day = 9, wday = 1 }, 0)
+expect("meowth: AUG 9 Sunday is the second weekend", has(g1, "REGIONAL_CHAMPION") and has(g1, "SMILE"), true)
+local g2 = { species = "MEOWTH" }
+_, got = gift({ party = { g2 } }, { month = 8, day = 1, wday = 1 }, 0)
+expect("meowth: AUG 1 Sunday belongs to July's weekend", has(g2, "BATTLE_CHAMPION"), false)
+_, got = gift({ party = { g2 } }, { month = 8, day = 29, wday = 7 }, 6)
+expect("meowth: a fifth Saturday gives only the weekday", #got == 1 and got[1] == "SNOOZE", true)
+_, got = gift({ party = { g2 } }, { month = 2, day = 29, wday = 5 }, 4)
+expect("meowth: leap day", has(g2, "ONCE_IN_A_LIFETIME") and has(g2, "CARELESS"), true)
+local gEgg = { species = "EGG", isEgg = true }
+_, got = gift({ party = { gEgg } }, { month = 1, day = 1, wday = 2 }, 1)
+expect("meowth: an Egg lead gets nothing", gEgg.ribbons, nil)
+local gameCtx = {}
+local ctx = { save = { party = { { species = "ODDISH", nickname = "LEAFY" } } }, game = gameCtx }
+commands["kanto_ribbons:gift_today"](ctx)
+expect("meowth gen 1: today always has a weekday ribbon", ctx.lastCheck, true)
+expect("meowth gen 1: the line names the lead", gameCtx.krGiftLine:match("^LEAFY got") ~= nil, true)
+commands["kanto_ribbons:gift_today"](ctx)
+expect("meowth gen 1: nothing twice in one day", ctx.lastCheck, false)
+for _, def in ipairs(mod.exports.catalog) do
+  if #(def.description or "") > 16 or #(def.short or "") > 16 then
+    expect("catalog widths: " .. def.id, false, true)
+  end
+end
+
 print(fails == 0 and "ALL PASS" or (fails .. " FAILED"))
 os.exit(fails)

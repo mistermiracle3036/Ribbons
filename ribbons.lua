@@ -623,4 +623,73 @@ for _, b in ipairs(BATTLE) do
   }
 end
 
+-- Groups 1 and 7 (0.26.9): the Celadon MEOWTH's free ribbons. The lead
+-- POKeMON gets today's ribbon once (weekday ribbons on the game's own day of
+-- the week; event ribbons on the device's date, Desk kr-series-ribbons-2026
+-- Q1 "Real dates, Celadon Meowth (owner's pick)", days Desk kr-followups Q3
+-- "Days as written (owner's pick)"). Artist is not a date: it comes with a
+-- first MASTER rank win in Kanto Contests.
+local GIFTS = {
+  { "ALERT", "Alert Ribbon", "Alert", "Felt refreshed.",
+    "Given on Monday\nby Celadon Meowth.", { 240, 150, 90 } },
+  { "SHOCK", "Shock Ribbon", "Shock", "Felt startled.",
+    "Given on Tuesday\nby Celadon Meowth.", { 240, 215, 90 } },
+  { "DOWNCAST", "Downcast Ribbon", "Downcast", "Felt a bit blue.",
+    "Given on Wednesday\nby Celadon Meowth.", { 120, 150, 220 } },
+  { "CARELESS", "Careless Ribbon", "Careless", "Felt carefree.",
+    "Given on Thursday\nby Celadon Meowth.", { 215, 90, 90 } },
+  { "RELAX", "Relax Ribbon", "Relax", "Felt relaxed.",
+    "Given on Friday\nby Celadon Meowth.", { 120, 200, 160 } },
+  { "SNOOZE", "Snooze Ribbon", "Snooze", "Felt sleepy.",
+    "Given on Saturday\nby Celadon Meowth.", { 170, 140, 220 } },
+  { "SMILE", "Smile Ribbon", "Smile", "Felt cheerful.",
+    "Given on Sunday\nby Celadon Meowth.", { 240, 140, 175 } },
+  { "ARTIST", "Artist Ribbon", "Artist", "Portrait made.",
+    "Won a MASTER rank\nin Kanto Contests.", { 235, 150, 200 } },
+  { "MARINE", "Marine Ribbon", "Marine", "Marine Day.",
+    "Given on JUL 20\nby Celadon Meowth.", { 90, 160, 230 } },
+  { "LAND", "Land Ribbon", "Land", "Earth Day.",
+    "Given on APR 22\nby Celadon Meowth.", { 180, 150, 100 } },
+  { "SKY", "Sky Ribbon", "Sky", "Children's Day.",
+    "Given on MAY 5\nby Celadon Meowth.", { 140, 200, 240 } },
+  { "COUNTRY", "Country Ribbon", "Country", "Culture Day.",
+    "Given on NOV 3\nby Celadon Meowth.", { 220, 110, 110 } },
+  { "WORLD", "World Ribbon", "World", "New Year.",
+    "Given on JAN 1\nby Celadon Meowth.", { 95, 180, 130 } },
+  { "RECORD", "Record Ribbon", "Record", "Kept a record.",
+    "Given on SEP 30\nby Celadon Meowth.", { 170, 170, 190 } },
+  { "CLASSIC", "Classic Ribbon", "Classic", "POKeMON Day.",
+    "Given on FEB 27\nby Celadon Meowth.", { 215, 90, 90 } },
+  { "PREMIER", "Premier Ribbon", "Premier", "Crystal's day.",
+    "Given on DEC 14\nby Celadon Meowth.", { 230, 230, 235 } },
+  { "BIRTHDAY", "Birthday Ribbon", "Birthday", "Your birthday.",
+    "Given on the day\nyou started out.", { 240, 170, 200 } },
+  { "SPECIAL", "Special Ribbon", "Special", "Gold and Silver.",
+    "Given on NOV 21\nby Celadon Meowth.", { 150, 200, 120 } },
+  { "SOUVENIR", "Souvenir Ribbon", "Souvenir", "Summer memento.",
+    "Given the first\nSaturday in AUG.", { 240, 190, 150 } },
+  { "WISHING", "Wishing Ribbon", "Wishing", "Made a wish.",
+    "Given on JUL 7\nby Celadon Meowth.", { 240, 225, 120 } },
+  { "EVENT", "Event Ribbon", "Event", "April fun.",
+    "Given on APR 1\nby Celadon Meowth.", { 230, 140, 90 } },
+  { "BATTLE_CHAMPION", "Battle Champion Ribbon", "Battle Champion", "Battle season.",
+    "Given the first\nweekend in AUG.", { 215, 90, 90 } },
+  { "REGIONAL_CHAMPION", "Regional Champion Ribbon", "Regional Champ", "Regional season.",
+    "Given the second\nweekend in AUG.", { 95, 150, 235 } },
+  { "NATIONAL_CHAMPION", "National Champion Ribbon", "National Champ", "National season.",
+    "Given the third\nweekend in AUG.", { 235, 190, 70 } },
+  { "WORLD_CHAMPION", "World Champion Ribbon", "World Champion", "World season.",
+    "Given the fourth\nweekend in AUG.", { 205, 145, 240 } },
+  { "ONCE_IN_A_LIFETIME", "Once-in-a-Lifetime Ribbon", "Once in a Life", "Leap day.",
+    "Given on FEB 29\nby Celadon Meowth.", { 160, 220, 230 } },
+  { "PARTNER", "Partner Ribbon", "Partner", "Valentine's Day.",
+    "Given on FEB 14\nby Celadon Meowth.", { 240, 160, 120 } },
+}
+for _, b in ipairs(GIFTS) do
+  catalog[#catalog + 1] = {
+    id = b[1], name = b[2], short = b[3], description = b[4],
+    detail = b[5], color = b[6],
+  }
+end
+
 return catalog

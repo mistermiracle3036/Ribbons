@@ -1,9 +1,12 @@
 # Changelog
 
-## 0.26.8
+## 0.26.9
 
 **Updating from 0.24.1?** Here is everything since the last release:
 
+- **The Celadon Mansion MEOWTH on Gold, Silver and Crystal** now gives
+  ribbons and sells them: a free ribbon for each day of the week, event
+  ribbons on their days, and the Gorgeous and Royal ribbons for sale.
 - **12 battle ribbons**, earned in Crystal's Battle Tower and in double
   battles.
 - **27 more contest ribbons**: the 20 Sinnoh Super Contest ribbons, the
@@ -33,6 +36,25 @@
 - **Ribbons survive the Day-Care** on Gold, Silver and Crystal.
 
 New in this version:
+
+- **Talk to the MEOWTH in Celadon Mansion** (on Gold, Silver and Crystal
+  too, now) and your lead Pokémon gets today's ribbon, free, once each:
+  - **A ribbon for each day of the week**: Alert on Monday, Shock,
+    Downcast, Careless, Relax, Snooze, and Smile on Sunday. Gold, Silver
+    and Crystal use the game's own day of the week.
+  - **Event ribbons on their days**: World (JAN 1), Partner (FEB 14),
+    Classic (FEB 27), Once-in-a-Lifetime (FEB 29), Event (APR 1), Land
+    (APR 22), Sky (MAY 5), Wishing (JUL 7), Marine (JUL 20), Record
+    (SEP 30), Country (NOV 3), Special (NOV 21) and Premier (DEC 14).
+    Souvenir on the first Saturday of August, and Battle, Regional,
+    National and World Champion on August's four weekends.
+  - **Birthday**, on the day your save first ran Ribbons.
+  - Then he sells the Gorgeous, Royal and Gorgeous Royal ribbons, as he
+    does on Red.
+- **Artist Ribbon** with a Pokémon's first MASTER rank win in Kanto
+  Contests.
+
+## 0.26.8
 
 - **Battle Tower ribbons** for the three Pokémon that fight in Crystal's
   Battle Tower (a room is seven trainers):

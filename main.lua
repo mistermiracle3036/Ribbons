@@ -1240,6 +1240,11 @@ return function(mod)
       talk = {
         TEXT_CELADONMANSION1F_MEOWTH = {
           { "face_player" },
+          -- 0.26.9: today's free ribbon first (KRM block below)
+          { "kanto_ribbons:gift_today" },
+          { "jump_if_false", "shop" },
+          { "show_text", "A special day!\nA gift, meow!\f{KR_GIFT_LINE}" },
+          { "label", "shop" },
           { "show_text", "Meowth: Meow!\nRibbons for the\ndiscerning owner!\f"
             .. "$10000, $100000,\n$999999. Each needs\nthe one before.\f"
             .. "For the POKeMON at\nthe front of your\nparty. Interested?" },
@@ -1431,11 +1436,16 @@ return function(mod)
         end
       end
       if hoennMasters == #FIVE then awardRibbon(mon, "CONTEST_STAR", "all five MASTER ribbons") end
+      -- Artist (0.26.9): the first MASTER rank win in Kanto Contests.
+      if hoennMasters >= 1 then awardRibbon(mon, "ARTIST", "a MASTER rank win") end
     end
   end
 
   local function syncAll(save)
     if not save then return end
+    -- The Birthday Ribbon's day is the day this save first loaded Ribbons
+    -- (Desk kr-followups Q3); 0.26.6-0.26.8 stored it at the first catch.
+    pcall(birthday)
     -- BEFORE the resolvers, not after: this exists to feed syncBestFriends
     -- on the very same pass. Run last and the ribbon would not appear
     -- until some later sync, which reads as the toggle not working.
@@ -1505,6 +1515,216 @@ return function(mod)
     countPartyBattle(save)
     towerBattleEnded(save, ev and ev.battle, ev and ev.result)
   end)
+
+  -- ------- CELADON MEOWTH'S FREE RIBBONS (groups 1 and 7, 0.26.9)
+  -- The lead POKeMON gets today's ribbons free, once each: the weekday ribbon
+  -- (the game's own day of the week on Gold/Silver/Crystal, the device's on
+  -- Red) and any event ribbon whose day it is on the device's date (days:
+  -- ribbons.lua GIFTS; Desk kr-series-ribbons-2026 Q1, kr-followups Q3).
+  -- Gen 2 has no ribbon MEOWTH, so Desk kr-followups-2026-12-08 Q7 "Replace
+  -- on same cell (owner's pick)": the vanilla MEOWTH (SPRITE_GROWLITHE at
+  -- 2,6 on CELADON_MANSION_1F; eventFlag -1 on Gold and Crystal, so hiding it
+  -- writes no flag, World:disappearObject only masks it for the visit) is
+  -- hidden and this mod's own stands on the same cell, same sprite, palette
+  -- and movement, says the vanilla "Meow!", then gives today's ribbon and
+  -- opens the GORGEOUS/ROYAL shop. Kept in one table (Lua's local cap).
+  local KRM = { MAP = "CELADON_MANSION_1F", NAME = "kr_meowth", X = 2, Y = 6 }
+  KRM.WEEKDAY = { [0] = "SMILE", "ALERT", "SHOCK", "DOWNCAST", "CARELESS",
+    "RELAX", "SNOOZE" } -- 0 = Sunday, as Clock.weekday and pokecrystal
+  KRM.DATES = {
+    [101] = "WORLD", [214] = "PARTNER", [227] = "CLASSIC",
+    [229] = "ONCE_IN_A_LIFETIME", [401] = "EVENT", [422] = "LAND",
+    [505] = "SKY", [707] = "WISHING", [720] = "MARINE", [930] = "RECORD",
+    [1103] = "COUNTRY", [1121] = "SPECIAL", [1214] = "PREMIER",
+  }
+  KRM.CHAMPIONS = { "BATTLE_CHAMPION", "REGIONAL_CHAMPION",
+    "NATIONAL_CHAMPION", "WORLD_CHAMPION" } -- the 1st..4th weekend of AUG
+
+  function KRM.report(msg)
+    local ok, Runtime = pcall(require, "src.mods.Runtime")
+    if ok and Runtime and Runtime.reportError then
+      pcall(Runtime.reportError, mod.id, msg)
+    end
+  end
+
+  -- `now` is os.date("*t") (tests pass their own); `wd` the weekday 0..6.
+  function KRM.today(save, now, wd)
+    now = now or os.date("*t")
+    if wd == nil then
+      wd = now.wday - 1
+      if generation == 2 and Clock and Clock.weekday then
+        local ok, w = pcall(Clock.weekday, save)
+        if ok and type(w) == "number" then wd = w end
+      end
+    end
+    local ids = {}
+    ids[#ids + 1] = KRM.WEEKDAY[wd]
+    ids[#ids + 1] = KRM.DATES[now.month * 100 + now.day]
+    local b = birthday()
+    if b.month == now.month and b.day == now.day then ids[#ids + 1] = "BIRTHDAY" end
+    if now.month == 8 then
+      -- a weekend belongs to its Saturday; AUG 1 on a Sunday is July's
+      local sat = (now.wday == 7 and now.day) or (now.wday == 1 and now.day - 1) or 0
+      if sat >= 1 then
+        local n = math.floor((sat - 1) / 7) + 1
+        if n == 1 and now.wday == 7 then ids[#ids + 1] = "SOUVENIR" end
+        ids[#ids + 1] = KRM.CHAMPIONS[n]
+      end
+    end
+    return ids
+  end
+
+  function KRM.gift(save, now, wd)
+    local lead = save and save.party and save.party[1]
+    local got = {}
+    if not lead or isEgg(lead) then return lead, got end
+    for _, id in ipairs(KRM.today(save, now, wd)) do
+      if awardRibbon(lead, id, "Celadon MEOWTH, today's ribbon") then
+        got[#got + 1] = id
+      end
+    end
+    return lead, got
+  end
+
+  function KRM.giftLine(lead, got)
+    local nick = lead.nickname or lead.species or "It"
+    if #got == 1 then
+      local short = ribbonName(got[1]):gsub(" Ribbon$", "")
+      for _, r in ipairs(catalog) do
+        if r.id == got[1] then short = r.short or short end
+      end
+      local second = short .. " Ribbon!"
+      if #second > 18 then second = short .. "!" end
+      return ("%s got the\n%s"):format(nick, second)
+    end
+    return ("%s got\n%d ribbons!"):format(nick, #got)
+  end
+  mod.exports._meowthGift = KRM.gift -- tests
+
+  -- Gen 1: the existing map_scripts MEOWTH runs this before the shop.
+  mod.content.commands:register("kanto_ribbons:gift_today", {
+    foreground = true,
+    fn = function(ctx)
+      local lead, got = KRM.gift(ctx.save)
+      ctx.lastCheck = #got > 0
+      if #got > 0 then ctx.game.krGiftLine = KRM.giftLine(lead, got) end
+    end,
+  })
+  mod.content.tokens:register("KR_GIFT_LINE", function(game)
+    return game.krGiftLine or "Meow!"
+  end)
+
+  -- Gen 2: hide the vanilla MEOWTH, stand ours on its cell.
+  function KRM.place()
+    if generation ~= 2 then return end
+    local world = mod.world:overworld()
+    if not (world and world.map and world.map.id == KRM.MAP) then return end
+    local objects = (world.map.def and world.map.def.objects) or {}
+    for i, obj in ipairs(objects) do
+      if not obj.runtime and obj.sprite == "SPRITE_GROWLITHE"
+          and obj.x == KRM.X and obj.y == KRM.Y then
+        local ok, err = mod.world:toggleObject(KRM.MAP, i, false)
+        if not ok then KRM.report("MEOWTH HIDE\n" .. tostring(err)) end
+        break
+      end
+    end
+    if not mod.world:npc(KRM.MAP, KRM.NAME) then
+      -- passability: stands on the vanilla MEOWTH's own cell (2,6), which it
+      -- replaces; no cell is blocked that vanilla leaves open.
+      local id, err = mod.world:spawnNpc(KRM.MAP, {
+        name = KRM.NAME, sprite = "SPRITE_GROWLITHE",
+        x = KRM.X, y = KRM.Y, movement = 22, palette = 0,
+      })
+      if not id then KRM.report("MEOWTH SPAWN\n" .. tostring(err)) end
+    end
+  end
+
+  function KRM.say(pages, onDone)
+    local rows = {}
+    for _, p in ipairs(pages) do rows[#rows + 1] = { "text", p } end
+    local ok, err = mod.world:queueScript(rows, { onDone = onDone })
+    if not ok then KRM.report("MEOWTH TEXT\n" .. tostring(err)) end
+  end
+
+  function KRM.ask(prompt, onChoose)
+    KRM.say({ prompt }, function()
+      local game = mod.game or activeGame
+      local okCB, ChoiceBox = pcall(require, "src.ui.ChoiceBox")
+      if not (okCB and game and game.stack) then return end
+      local ok, box = pcall(ChoiceBox.new, game, function(yes)
+        local fine, err = pcall(onChoose, yes == true)
+        if not fine then KRM.report("MEOWTH CHOICE\n" .. tostring(err)) end
+      end)
+      if ok then pcall(game.stack.push, game.stack, box) end
+    end)
+  end
+
+  function KRM.buy(save)
+    local lead = save and save.party and save.party[1]
+    if not lead or isEgg(lead) then return { "No POKeMON?\nBring one, meow." } end
+    local tier
+    for _, t in ipairs(SHOP_TIERS) do
+      if not hasRibbon(lead, t.id) then tier = t break end
+    end
+    if not tier then return { "It wears all\nthree. Meow!" } end
+    if getMoney(save) < tier.price then
+      return { ("That's $%d.\nMeow-t of range?"):format(tier.price) }
+    end
+    spendMoney(save, tier.price)
+    awardRibbon(lead, tier.id, ("bought for $%d"):format(tier.price))
+    return { "Sold! Meow-velous!", KRM.giftLine(lead, { tier.id }) }
+  end
+
+  function KRM.talk()
+    local save = activeGame and activeGame.save
+    local here = mod.world:current()
+    local back = { up = "down", down = "up", left = "right", right = "left" }
+    local npc = mod.world:npc(KRM.MAP, KRM.NAME)
+    if npc and here and back[here.facing] then pcall(npc.face, npc, back[here.facing]) end
+    local pages = { "MEOWTH: Meow!" }
+    local lead, got = KRM.gift(save)
+    if #got > 0 then
+      pages[#pages + 1] = "A special day!\nA gift, meow!"
+      pages[#pages + 1] = KRM.giftLine(lead, got)
+    end
+    pages[#pages + 1] = "Ribbons for the\ndiscerning owner!"
+    pages[#pages + 1] = "$10000, $100000,\nthen $999999."
+    pages[#pages + 1] = "Each needs the\none before."
+    KRM.say(pages, function()
+      KRM.ask("For your lead\nPOKeMON. Buy?", function(yes)
+        if yes then KRM.say(KRM.buy(save))
+        else KRM.say({ "Meow. The finer\nthings wait." }) end
+      end)
+    end)
+  end
+
+  if generation == 2 then
+    mod.events:on("map.entered", function(ev)
+      if ev and ev.mapId == KRM.MAP then
+        local ok, err = pcall(KRM.place)
+        if not ok then KRM.report("MEOWTH PLACE\n" .. tostring(err)) end
+      end
+    end)
+    mod.events:on("game.ready", function()
+      local ok, err = pcall(KRM.place)
+      if not ok then KRM.report("MEOWTH PLACE\n" .. tostring(err)) end
+    end)
+    mod.events:on("world.interacted", function(ev)
+      if not (ev and ev.mapId == KRM.MAP) then return end
+      local obj = ev.target and ev.target.def
+      local hit
+      if ev.kind == "npc" then
+        hit = obj and obj.runtime == true and obj.owner == mod.id
+          and obj.name == KRM.NAME and not obj.scriptKey
+      else
+        hit = ev.kind == "none" and ev.x == KRM.X and ev.y == KRM.Y
+          and mod.world:npc(KRM.MAP, KRM.NAME) ~= nil
+      end
+      if not hit then return end
+      local ok, err = pcall(KRM.talk)
+      if not ok then KRM.report("MEOWTH TALK\n" .. tostring(err)) end
+    end)
+  end
 
   -- Gold map ids are the map-name strings ("SILVER_CAVE_ROOM_3"); Red is in
   -- room 3, but any Silver Cave room counts so a mod that moves him up or
@@ -1600,7 +1820,7 @@ return function(mod)
 
   -- kept in lockstep with manifest.json's version (release checklist
   -- item 1); other mods and the load log read this
-  mod.exports.version = "0.26.8"
+  mod.exports.version = "0.26.9"
   mod.exports.hasRibbon = hasRibbon
   mod.exports.catalog = catalog
 
