@@ -1522,13 +1522,29 @@ return function(mod)
   -- Red) and any event ribbon whose day it is on the device's date (days:
   -- ribbons.lua GIFTS; Desk kr-series-ribbons-2026 Q1, kr-followups Q3).
   -- Gen 2 has no ribbon MEOWTH, so Desk kr-followups-2026-12-08 Q7 "Replace
-  -- on same cell (owner's pick)": the vanilla MEOWTH (SPRITE_GROWLITHE at
-  -- 2,6 on CELADON_MANSION_1F; eventFlag -1 on Gold and Crystal, so hiding it
+  -- on same cell (owner's pick)": the vanilla MEOWTH (the only object at
+  -- 2,6 on CELADON_MANSION_1F on Gold and Crystal; eventFlag -1, so hiding it
   -- writes no flag, World:disappearObject only masks it for the visit) is
-  -- hidden and this mod's own stands on the same cell, same sprite, palette
-  -- and movement, says the vanilla "Meow!", then gives today's ribbon and
-  -- opens the GORGEOUS/ROYAL shop. Kept in one table (Lua's local cap).
-  local KRM = { MAP = "CELADON_MANSION_1F", NAME = "kr_meowth", X = 2, Y = 6 }
+  -- hidden and this mod's own stands on the same cell, turns to the
+  -- player, says the vanilla "Meow!", then gives today's ribbon and opens
+  -- the GORGEOUS/ROYAL shop. Its art is anima-nel's MEOWTH walker, not the
+  -- vanilla stand-in (developer 2026-11-01, any Pokemon a mod puts in the
+  -- world; exchange/anima_gate.py). Kept in one table (Lua's local cap).
+  local KRM = { MAP = "CELADON_MANSION_1F", NAME = "kr_meowth", X = 2, Y = 6,
+    SPRITE = "SPRITE_KR_MEOWTH" }
+  if generation == 2 then
+    -- registered the way Chance Encounters registers its anima walkers
+    mod.content.sprites:register(KRM.SPRITE, {
+      id = KRM.SPRITE,
+      image = mod.path .. "/assets/meowth_anima.png",
+      frames = 6,
+      walker = true,
+      trueColor = true,
+      spriteType = "WALKING_SPRITE",
+      palette = "PAL_OW_RED",
+      paletteId = 0,
+    })
+  end
   KRM.WEEKDAY = { [0] = "SMILE", "ALERT", "SHOCK", "DOWNCAST", "CARELESS",
     "RELAX", "SNOOZE" } -- 0 = Sunday, as Clock.weekday and pokecrystal
   KRM.DATES = {
@@ -1621,8 +1637,7 @@ return function(mod)
     if not (world and world.map and world.map.id == KRM.MAP) then return end
     local objects = (world.map.def and world.map.def.objects) or {}
     for i, obj in ipairs(objects) do
-      if not obj.runtime and obj.sprite == "SPRITE_GROWLITHE"
-          and obj.x == KRM.X and obj.y == KRM.Y then
+      if not obj.runtime and obj.x == KRM.X and obj.y == KRM.Y then
         local ok, err = mod.world:toggleObject(KRM.MAP, i, false)
         if not ok then KRM.report("MEOWTH HIDE\n" .. tostring(err)) end
         break
@@ -1632,8 +1647,10 @@ return function(mod)
       -- passability: stands on the vanilla MEOWTH's own cell (2,6), which it
       -- replaces; no cell is blocked that vanilla leaves open.
       local id, err = mod.world:spawnNpc(KRM.MAP, {
-        name = KRM.NAME, sprite = "SPRITE_GROWLITHE",
-        x = KRM.X, y = KRM.Y, movement = 22, palette = 0,
+        name = KRM.NAME, sprite = KRM.SPRITE,
+        -- 6 = SPRITEMOVEDATA_STANDING_DOWN: vanilla's 22 (POKEMON) is
+        -- FIXED_FACING (engine Npc.lua), and every NPC turns to the player.
+        x = KRM.X, y = KRM.Y, movement = 6, palette = 0,
       })
       if not id then KRM.report("MEOWTH SPAWN\n" .. tostring(err)) end
     end
@@ -1820,7 +1837,7 @@ return function(mod)
 
   -- kept in lockstep with manifest.json's version (release checklist
   -- item 1); other mods and the load log read this
-  mod.exports.version = "0.26.9"
+  mod.exports.version = "0.26.10"
   mod.exports.hasRibbon = hasRibbon
   mod.exports.catalog = catalog
 

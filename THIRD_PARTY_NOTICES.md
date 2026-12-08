@@ -37,6 +37,14 @@
   licence covers this mod's own code and its original art only — it makes
   no claim over ROM-derived material or Nintendo trademarks, neither of
   which this mod contains or could relicense.
+- **anima-nel MEOWTH** — `assets/meowth_anima.png` is the normal MEOWTH
+  six-frame walker from anima-nel's GBC Pokemon Overworld Sprite pack
+  (Gen 1, https://anima-nel.itch.io), used unchanged (SHA-256
+  `07540808c8bbc39a192d4d2502794ffe33bf606b30733705de03aecf58cda310`) as
+  the Celadon Mansion MEOWTH on Gold, Silver and Crystal. It is used within
+  this mod under the artist's terms and is not a redistribution of the
+  pack; only this sheet is included. This artwork is not covered by this
+  mod's licence.
 - Pokémon and all related names are trademarks of Nintendo / Creatures
   Inc. / GAME FREAK inc. This mod contains no ROM data or copyrighted
   assets; it is a fan-made script mod and requires the user's own game

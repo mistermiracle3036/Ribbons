@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.26.9
+## 0.26.10
 
 **Updating from 0.24.1?** Here is everything since the last release:
 
@@ -53,6 +53,13 @@ New in this version:
     does on Red.
 - **Artist Ribbon** with a Pokémon's first MASTER rank win in Kanto
   Contests.
+- On Gold, Silver and Crystal the MEOWTH is drawn with anima-nel's MEOWTH
+  art and turns to face you when you talk to it.
+
+## 0.26.9
+
+- Not released: a publish check refused it. Everything it carried is in
+  0.26.10.
 
 ## 0.26.8
 
