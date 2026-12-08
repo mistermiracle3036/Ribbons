@@ -1847,7 +1847,7 @@ return function(mod)
 
   -- kept in lockstep with manifest.json's version (release checklist
   -- item 1); other mods and the load log read this
-  mod.exports.version = "0.26.11"
+  mod.exports.version = "0.26.12"
   mod.exports.hasRibbon = hasRibbon
   mod.exports.catalog = catalog
 
@@ -1865,6 +1865,16 @@ return function(mod)
         "@" .. mod.id .. "/lib/daycare_keep_fields.lua"))().install()
     end)
     if not ok then mod.log:warn("day-care fields: %s", tostring(err)) end
+  end
+
+  -- In-game credits (exchange/work-orders/credits-adoption.md; REQUESTS
+  -- 2367). Both files are copied, never edited: lib/credits.lua is
+  -- Credits-Book 6de15a9 (library v11), lib/credits_data.lua is generated.
+  do
+    local function module(path)
+      return assert(load(assert(mod:read(path)), "@" .. mod.id .. "/" .. path))()
+    end
+    module("lib/credits.lua").attach(mod, module("lib/credits_data.lua"))
   end
 
   -- ------- screens

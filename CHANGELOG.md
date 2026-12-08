@@ -1,9 +1,10 @@
 # Changelog
 
-## 0.26.11
+## 0.26.12
 
 **Updating from 0.24.1?** Here is everything since the last release:
 
+- **Artists are credited in game**: START, then CREDITS.
 - **Training Ribbon**: the step before the Effort Ribbon.
 - **The Celadon Mansion MEOWTH on Gold, Silver and Crystal** now gives
   ribbons and sells them: a free ribbon for each day of the week, event
@@ -38,6 +39,12 @@
 
 New in this version:
 
+- **Artists whose work appears in this mod are now credited in game**:
+  START, then CREDITS. Today that is anima-nel, for the MEOWTH.
+
+## 0.26.11
+
+- Not released: replaced by 0.26.12 before it was published.
 - **Training Ribbon** for a Pokémon whose Stat Exp is at least 25600 in
   every stat. Effort still needs every stat maxed. Pokémon already trained
   that far get it when you load.
