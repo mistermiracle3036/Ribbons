@@ -685,6 +685,9 @@ local GIFTS = {
   { "PARTNER", "Partner Ribbon", "Partner", "Valentine's Day.",
     "Given on FEB 14\nby Celadon Meowth.", { 240, 160, 120 } },
 }
+-- 0.26.11: Training, the step before Effort (Desk kr-followups Q8b).
+GIFTS[#GIFTS + 1] = { "TRAINING", "Training Ribbon", "Training", "Trained hard.",
+  "Stat Exp 25600 in\nevery stat.", { 215, 120, 90 } }
 for _, b in ipairs(GIFTS) do
   catalog[#catalog + 1] = {
     id = b[1], name = b[2], short = b[3], description = b[4],

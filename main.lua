@@ -421,6 +421,16 @@ return function(mod)
           and (se.special or 0) >= EFFORT_MAX then
         awardRibbon(mon, "EFFORT", "all Stat Exp maxed")
       end
+      -- Training (0.26.11): every stat's Stat Exp at least 25600, the step
+      -- before Effort. Desk kr-followups-2026-12-08 Q8b, developer: "All
+      -- stats 25600 (owner's pick)". Retroactive.
+      if type(se) == "table" then
+        local all = true
+        for _, k in ipairs({ "hp", "attack", "defense", "speed", "special" }) do
+          if (tonumber(se[k]) or 0) < 25600 then all = false break end
+        end
+        if all then awardRibbon(mon, "TRAINING", "all Stat Exp 25600+") end
+      end
     end
   end
 
@@ -1837,7 +1847,7 @@ return function(mod)
 
   -- kept in lockstep with manifest.json's version (release checklist
   -- item 1); other mods and the load log read this
-  mod.exports.version = "0.26.10"
+  mod.exports.version = "0.26.11"
   mod.exports.hasRibbon = hasRibbon
   mod.exports.catalog = catalog
 

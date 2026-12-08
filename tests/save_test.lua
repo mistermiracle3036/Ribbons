@@ -433,6 +433,15 @@ expect("meowth gen 1: today always has a weekday ribbon", ctx.lastCheck, true)
 expect("meowth gen 1: the line names the lead", gameCtx.krGiftLine:match("^LEAFY got") ~= nil, true)
 commands["kanto_ribbons:gift_today"](ctx)
 expect("meowth gen 1: nothing twice in one day", ctx.lastCheck, false)
+-- 0.26.11: Training, every Stat Exp >= 25600.
+local tr1 = { species = "MACHOP", statExp = { hp = 25600, attack = 25600, defense = 30000, speed = 25600, special = 25600 } }
+local tr2 = { species = "MACHOP", statExp = { hp = 25600, attack = 25600, defense = 30000, speed = 25599, special = 65535 } }
+local tr3 = { species = "MACHOP", statExp = { hp = 65535, attack = 65535, defense = 65535, speed = 65535, special = 65535 } }
+local trSave = { party = { tr1, tr2, tr3 }, boxes = {} }
+load(trSave)
+expect("training: 25600 in every stat", has(tr1, "TRAINING") and not has(tr1, "EFFORT"), true)
+expect("training: one stat at 25599 is not enough", has(tr2, "TRAINING"), false)
+expect("training: a maxed Pokemon gets Training and Effort", has(tr3, "TRAINING") and has(tr3, "EFFORT"), true)
 for _, def in ipairs(mod.exports.catalog) do
   if #(def.description or "") > 16 or #(def.short or "") > 16 then
     expect("catalog widths: " .. def.id, false, true)
