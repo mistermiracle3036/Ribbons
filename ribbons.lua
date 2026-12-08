@@ -34,7 +34,67 @@
 -- green, bone bone-coloured) and Gen III's own contest colours for the
 -- contest ribbons -- COOL is red there, not blue.
 
-return {
+-- Group 8 (0.26.6, REQUESTS 2026): the Gen 8/9 marks, appended after the
+-- ribbons below in this order (the icon cells follow it). Earned on a wild
+-- catch or from save state; the rules live in main.lua ("MARKS"). Each row:
+-- id suffix, short, description, detail, colour.
+local MARKS = {
+  { "LUNCHTIME", "Lunchtime", "Met at midday.", "Caught in the\nmiddle of the day.", { 240, 200, 90 } },
+  { "SLEEPY_TIME", "Sleepy-Time", "Met at night.", "Caught in the\ndead of night.", { 130, 130, 210 } },
+  { "DUSK", "Dusk", "Met at dusk.", "Caught as the\nsun went down.", { 235, 140, 90 } },
+  { "DAWN", "Dawn", "Met at dawn.", "Caught as the\nsun came up.", { 240, 170, 190 } },
+  { "CLOUDY", "Cloudy", "Met under cloud.", "Caught on an\novercast day.", { 180, 190, 205 } },
+  { "RAINY", "Rainy", "Met in the rain.", "Caught while it\nwas raining.", { 100, 150, 225 } },
+  { "STORMY", "Stormy", "Met in a storm.", "Caught in a\nraging storm.", { 150, 130, 200 } },
+  { "SNOWY", "Snowy", "Met in the snow.", "Caught while it\nwas snowing.", { 190, 225, 240 } },
+  { "BLIZZARD", "Blizzard", "In a blizzard.", "Caught in a\nblizzard.", { 160, 200, 235 } },
+  { "DRY", "Dry", "Met in hot sun.", "Caught under a\nblazing sun.", { 220, 170, 90 } },
+  { "SANDSTORM", "Sandstorm", "In a sandstorm.", "Caught in a\nsandstorm.", { 205, 175, 120 } },
+  { "MISTY", "Misty", "Met in the mist.", "Caught while mist\nhung low.", { 220, 170, 230 } },
+  { "DESTINY", "Destiny", "Met on your day.", "Caught on your\nbirthday.", { 220, 90, 110 } },
+  { "FISHING", "Fishing", "Fished up.", "Caught on the end\nof a rod.", { 95, 165, 225 } },
+  { "CURRY", "Curry", "Smelled BERRIES.", "Caught while you\ncarried BERRIES.", { 225, 160, 70 } },
+  { "UNCOMMON", "Uncommon", "A bit unusual.", "An uncommon\nwild catch.", { 120, 200, 160 } },
+  { "RARE", "Rare", "Very unusual.", "A rare wild\ncatch.", { 240, 210, 100 } },
+  { "ROWDY", "Rowdy", "Rowdy.", "A wild catch,\nrowdy.", { 220, 110, 90 } },
+  { "ABSENT_MINDED", "Absent-Minded", "Absent-minded.", "A wild catch,\nabsent-minded.", { 180, 180, 220 } },
+  { "JITTERY", "Jittery", "Jittery.", "A wild catch,\njittery.", { 230, 210, 110 } },
+  { "EXCITED", "Excited", "Excited.", "A wild catch,\nexcited.", { 240, 150, 100 } },
+  { "CHARISMATIC", "Charismatic", "Charismatic.", "A wild catch,\ncharismatic.", { 230, 150, 210 } },
+  { "CALMNESS", "Calmness", "Calm.", "A wild catch,\ncalm.", { 140, 200, 220 } },
+  { "INTENSE", "Intense", "Intense.", "A wild catch,\nintense.", { 210, 100, 100 } },
+  { "ZONED_OUT", "Zoned-Out", "Zoned out.", "A wild catch,\nzoned out.", { 190, 190, 190 } },
+  { "JOYFUL", "Joyful", "Joyful.", "A wild catch,\njoyful.", { 240, 190, 100 } },
+  { "ANGRY", "Angry", "Angry.", "A wild catch,\nangry.", { 220, 80, 80 } },
+  { "SMILEY", "Smiley", "Smiley.", "A wild catch,\nsmiling.", { 240, 200, 120 } },
+  { "TEARY", "Teary", "Teary.", "A wild catch,\nteary.", { 130, 170, 230 } },
+  { "UPBEAT", "Upbeat", "Upbeat.", "A wild catch,\nupbeat.", { 150, 210, 130 } },
+  { "PEEVED", "Peeved", "Peeved.", "A wild catch,\npeeved.", { 200, 140, 110 } },
+  { "INTELLECTUAL", "Intellectual", "Intellectual.", "A wild catch,\nintellectual.", { 120, 170, 210 } },
+  { "FEROCIOUS", "Ferocious", "Ferocious.", "A wild catch,\nferocious.", { 200, 90, 90 } },
+  { "CRAFTY", "Crafty", "Crafty.", "A wild catch,\ncrafty.", { 170, 130, 200 } },
+  { "SCOWLING", "Scowling", "Scowling.", "A wild catch,\nscowling.", { 180, 120, 120 } },
+  { "KINDLY", "Kindly", "Kindly.", "A wild catch,\nkindly.", { 240, 170, 190 } },
+  { "FLUSTERED", "Flustered", "Flustered.", "A wild catch,\nflustered.", { 240, 140, 160 } },
+  { "PUMPED_UP", "Pumped-Up", "Pumped up.", "A wild catch,\npumped up.", { 235, 130, 80 } },
+  { "ZERO_ENERGY", "Zero Energy", "Out of energy.", "A wild catch,\nout of energy.", { 170, 175, 185 } },
+  { "PRIDEFUL", "Prideful", "Prideful.", "A wild catch,\nprideful.", { 225, 185, 90 } },
+  { "UNSURE", "Unsure", "Unsure.", "A wild catch,\nunsure.", { 175, 175, 210 } },
+  { "HUMBLE", "Humble", "Humble.", "A wild catch,\nhumble.", { 180, 200, 170 } },
+  { "THORNY", "Thorny", "Thorny.", "A wild catch,\nthorny.", { 130, 180, 110 } },
+  { "VIGOR", "Vigor", "Full of vigor.", "A wild catch,\nfull of vigor.", { 240, 120, 70 } },
+  { "SLUMP", "Slump", "In a slump.", "A wild catch,\nin a slump.", { 130, 140, 190 } },
+  { "ITEMFINDER", "Itemfinder", "Held an item.", "Caught holding\nan item.", { 200, 170, 110 } },
+  { "PARTNER_MARK", "Partner", "A true partner.", "Best friends over\n100 battles.", { 240, 150, 170 } },
+  { "GOURMAND", "Gourmand", "Held a BERRY.", "Caught holding a\nBERRY.", { 225, 175, 110 } },
+  { "ALPHA", "Alpha", "The red one.", "The red GYARADOS\nof the LAKE.", { 215, 90, 90 } },
+  { "MIGHTIEST", "Mightiest", "A Legendary.", "Caught a\nLegendary POKeMON.", { 235, 190, 70 } },
+  { "TITAN", "Titan", "Blocked the way.", "Caught the one\nblocking the road.", { 160, 140, 120 } },
+  { "JUMBO", "Jumbo", "Biggest size.", "As big as a\nPOKeMON can grow.", { 120, 190, 150 } },
+  { "MINI", "Mini", "Smallest size.", "As small as a\nPOKeMON can be.", { 150, 200, 230 } },
+}
+
+local catalog = {
   {
     id = "STARTER",
     name = "Starter Ribbon",
@@ -455,3 +515,17 @@ return {
     color = { 150, 120, 220 },
   },
 }
+
+for _, m in ipairs(MARKS) do
+  catalog[#catalog + 1] = {
+    id = "MARK_" .. m[1],
+    name = m[2] .. " Mark",
+    short = m[2],
+    description = m[3],
+    detail = m[4],
+    color = m[5],
+    mark = true,
+  }
+end
+
+return catalog

@@ -1,9 +1,15 @@
 # Changelog
 
-## 0.26.5
+## 0.26.6
 
 **Updating from 0.24.1?** Here is everything since the last release:
 
+- **Marks**: 53 marks from the newer games, shown on the Ribbons page.
+  Wild Pokémon you catch can carry one for the time of day, the weather,
+  fishing, Berries in your bag, your birthday, or just their personality,
+  at the newer games' odds. Some come with the Pokémon itself:
+  Legendaries, the red GYARADOS, the Pokémon that block roads, a held
+  item, the biggest and smallest sizes, and a true partner.
 - **Eight new ribbons from the later games**: the Footprint Ribbon, a
   Champion Ribbon for each of Sinnoh, Hoenn, Kalos, Alola, Galar and
   Paldea, and the Master Rank Ribbon.
@@ -21,6 +27,25 @@
   streaks, trades, the Celadon shop), and Pokémon in later PC boxes earn
   theirs again.
 - **Ribbons survive the Day-Care** on Gold, Silver and Crystal.
+
+New in this version, 53 marks:
+
+- **On a wild catch, by chance**: Dawn, Lunchtime, Dusk or Sleepy-Time by
+  the clock (1 in 50); Rainy, Stormy, Snowy, Blizzard, Dry, Misty or
+  Cloudy from Johto Seasons' weather, and Sandstorm in a sandstorm battle
+  (1 in 50); Fishing on a rod catch (1 in 25); Curry when you carry a
+  Berry (1 in 50); Uncommon (1 in 50); Rare (1 in 1000); one of 28
+  personality marks (1 in 100); Destiny on your birthday, the day this
+  save first ran Ribbons (1 in 25).
+- **On a wild catch, always**: Mightiest for a Legendary, Titan for
+  SUDOWOODO and SNORLAX, Alpha for the red GYARADOS, Itemfinder for a
+  held item, Gourmand for a held Berry.
+- **From the Pokémon itself, also for ones you already have**: Jumbo and
+  Mini for the biggest and smallest size Crystal can measure, and Partner
+  for full friendship after 100 battles in your party (battles are counted
+  from this version on).
+
+## 0.26.5
 
 New in this version:
 

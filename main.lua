@@ -674,6 +674,213 @@ return function(mod)
     end
   end
 
+  -- ------- MARKS (group 8, 0.26.6, REQUESTS 2026). Developer 2026-12-08
+  -- (Desk kr-series-ribbons-2026 Q4 "Yes, as written": "roll the mark when
+  -- a wild Pokemon is caught, at the series' odds. Weather comes from Johto
+  -- Seasons, time from the clock, Fishing from a rod catch"; card
+  -- kr-followups-2026-12-08 Q2/Q3 "as written" for the Crystal equivalents
+  -- and the birthday). Odds as Serebii's Sword/Shield and Scarlet/Violet
+  -- mark pages state them (exchange/outbox/kanto_ribbons/
+  -- MARK_ODDS_serebii_2026-12-08.md): time and weather 1/50, Fishing 1/25,
+  -- Curry 1/50, Uncommon 1/50, Rare 1/1000, a personality mark 1/100 (one
+  -- of 28 at random), Destiny 1/25 on the birthday. The pages do not say
+  -- whether one Pokemon can roll two, so each is rolled on its own.
+  -- Itemfinder, Gourmand, Alpha, Titan and Mightiest are given outright,
+  -- as the approved equivalents read. Marks live in mon.ribbons like every
+  -- ribbon here, so they travel and save the same way.
+  local okClock, Clock = pcall(require, "src.core.gen2.Clock")
+  if not okClock then Clock = nil end
+
+  local PERSONALITY_MARKS = {
+    "ROWDY", "ABSENT_MINDED", "JITTERY", "EXCITED", "CHARISMATIC", "CALMNESS",
+    "INTENSE", "ZONED_OUT", "JOYFUL", "ANGRY", "SMILEY", "TEARY", "UPBEAT",
+    "PEEVED", "INTELLECTUAL", "FEROCIOUS", "CRAFTY", "SCOWLING", "KINDLY",
+    "FLUSTERED", "PUMPED_UP", "ZERO_ENERGY", "PRIDEFUL", "UNSURE", "HUMBLE",
+    "THORNY", "VIGOR", "SLUMP",
+  }
+  local MIGHTIEST = { RAIKOU = true, ENTEI = true, SUICUNE = true,
+    LUGIA = true, HO_OH = true, CELEBI = true }
+  local TITANS = { SUDOWOODO = true, SNORLAX = true }
+
+  -- the roller is swappable so the save test can force every branch
+  local roll = function(n) return math.random(n) end
+  mod.exports._setMarkRoll = function(fn) roll = fn or function(n) return math.random(n) end end
+
+  local function mark(mon, suffix, why)
+    local id = "MARK_" .. suffix
+    if inCatalog(id) then awardRibbon(mon, id, why) end
+  end
+
+  local function isBerry(item)
+    return type(item) == "string" and item:find("BERRY", 1, true) ~= nil
+      and item ~= "BERRY_JUICE"
+  end
+
+  local function carriesBerry(save)
+    for item, n in pairs(save.inventory or {}) do
+      if isBerry(item) and type(n) == "number" and n > 0 then return true end
+    end
+    return false
+  end
+
+  -- Crystal's clock: MORN 4-9, DAY 10-17, NITE 18-3. Dusk is the last
+  -- hour of the day.
+  local function timeMark(save)
+    local ok, hour = pcall(function() return Clock and Clock.hour(save) end)
+    if not ok or type(hour) ~= "number" then return nil end
+    if hour >= 4 and hour <= 9 then return "DAWN" end
+    if hour >= 10 and hour <= 16 then return "LUNCHTIME" end
+    if hour == 17 then return "DUSK" end
+    return "SLEEPY_TIME"
+  end
+
+  -- Johto Seasons' existing per-map weather export (Johto-Seasons main.lua
+  -- exports.weather -> buildWeatherState). Read-only and ungated: no Seasons
+  -- or no weather today means no weather mark. Sandstorm has no Seasons
+  -- source, so it comes from the battle's own sandstorm.
+  local function weatherMark(mapId, battle)
+    if battle and battle.weather == "sandstorm" then return "SANDSTORM" end
+    local seasons = mod.find and (mod.find("seasons") or mod.find("seasonprobe"))
+    local fn = seasons and seasons.exports and seasons.exports.weather
+    if type(fn) ~= "function" or type(mapId) ~= "string" then return nil end
+    local ok, st = pcall(fn, mapId)
+    if not ok or type(st) ~= "table" then return nil end
+    if st.storm == "rain" then return "STORMY" end
+    if st.storm == "snow" then return "BLIZZARD" end
+    if st.storm == "sun" then return "DRY" end
+    if st.storm == "fog" or st.mist == true then return "MISTY" end
+    if st.rain then return "RAINY" end
+    if st.snow == true then return "SNOWY" end
+    if st.weatherFamily == "overcast" then return "CLOUDY" end
+    return nil
+  end
+
+  -- Birthday: Crystal's save has none, so it is the day this save first
+  -- loaded Ribbons (developer, card kr-followups-2026-12-08 Q3). Stored once.
+  local function birthday()
+    local b = mod.save:get("birthday")
+    if type(b) == "table" then return b end
+    local t = os.date("*t")
+    b = { month = t.month, day = t.day }
+    mod.save:set("birthday", b)
+    return b
+  end
+
+  local function isBirthday()
+    local b, t = birthday(), os.date("*t")
+    return b.month == t.month and b.day == t.day
+  end
+
+  -- The catch roll. Called from the pokemon.caught listener further down
+  -- (it needs lastMapId and activeGame, which are declared there).
+  local function rollMarks(mon, battle, save, mapId)
+    if type(mon) ~= "table" or isEgg(mon) then return end
+    if battle and battle.trainer then return end -- marks are for wild catches
+    local species = mon.species
+    if MIGHTIEST[species] then mark(mon, "MIGHTIEST", "a Legendary caught") end
+    if TITANS[species] then mark(mon, "TITAN", "the road-blocker caught") end
+    if species == "GYARADOS" and mapId == "LAKE_OF_RAGE" and isShinyMon(mon) then
+      mark(mon, "ALPHA", "the red GYARADOS")
+    end
+    if isBerry(mon.item) then mark(mon, "GOURMAND", "held a Berry")
+    elseif mon.item ~= nil then mark(mon, "ITEMFINDER", "held an item") end
+    local t = save and timeMark(save)
+    if t and roll(50) == 1 then mark(mon, t, "time of day") end
+    local w = weatherMark(mapId, battle)
+    if w and roll(50) == 1 then mark(mon, w, "weather") end
+    if battle and battle.battleType == 4 -- Battle.BATTLETYPE_FISH, engine gen2 Battle.lua:179
+        and roll(25) == 1 then
+      mark(mon, "FISHING", "fished")
+    end
+    if save and carriesBerry(save) and roll(50) == 1 then mark(mon, "CURRY", "Berries carried") end
+    if roll(50) == 1 then mark(mon, "UNCOMMON", "uncommon") end
+    if roll(1000) == 1 then mark(mon, "RARE", "rare") end
+    if roll(100) == 1 then
+      local p = PERSONALITY_MARKS[roll(#PERSONALITY_MARKS)]
+      mark(mon, p, "personality")
+    end
+    if isBirthday() and roll(25) == 1 then mark(mon, "DESTINY", "caught on the birthday") end
+  end
+
+  -- Jumbo / Mini: Crystal's own size, the Magikarp length rule
+  -- (pokecrystal engine/events/magikarp.asm CalcMagikarpLength and
+  -- data/events/magikarp_lengths.asm, read 2026-12-08), from the first two
+  -- DV bytes and the OT ID. Reproduced as written, including the
+  -- .BCLessThanDE bug that compares only the high byte. Jumbo = the largest
+  -- length the routine can return, Mini = the smallest (approved
+  -- equivalent). Derived from save state, so it is retroactive.
+  local LENGTHS = {
+    { 110, 1 }, { 310, 2 }, { 710, 4 }, { 2710, 20 }, { 7710, 50 },
+    { 17710, 100 }, { 32710, 150 }, { 47710, 150 }, { 57710, 100 },
+    { 62710, 50 }, { 64710, 20 }, { 65210, 5 }, { 65410, 2 }, { 65510, 1 },
+  }
+  local function rrc(x) return bit.band(bit.bor(bit.rshift(x, 1), bit.lshift(bit.band(x, 1), 7)), 0xFF) end
+
+  local function lengthFromBC(b, c)
+    if b == 0 and c < 10 then return 190 + c end
+    local bc = b * 256 + c
+    for i, row in ipairs(LENGTHS) do
+      if b < math.floor(row[1] / 256) then
+        local q = math.floor(((bc - row[1]) % 65536) / row[2]) % 256
+        return q + 100 * (i + 1)
+      end
+    end
+    return (1600 + bc - 65510) % 65536
+  end
+  mod.exports._lengthFromBC = lengthFromBC
+
+  local function monLength(mon)
+    local d, id = mon.dvs, mon.otId
+    if type(d) ~= "table" or type(id) ~= "number" then return nil end
+    local d0 = (d.attack or 0) % 16 * 16 + (d.defense or 0) % 16
+    local d1 = (d.speed or 0) % 16 * 16 + (d.special or 0) % 16
+    local b = bit.bxor(rrc(rrc(d0)), rrc(math.floor(id / 256) % 256))
+    local c = bit.bxor(rrc(rrc(d1)), rrc(id % 256))
+    return lengthFromBC(b, c)
+  end
+
+  local minLength, maxLength
+  local function lengthBounds()
+    if not minLength then
+      minLength, maxLength = math.huge, -math.huge
+      for b = 0, 255 do
+        for c = 0, 255 do
+          local l = lengthFromBC(b, c)
+          if l < minLength then minLength = l end
+          if l > maxLength then maxLength = l end
+        end
+      end
+    end
+    return minLength, maxLength
+  end
+
+  -- Partner: friendship at the cap after 100 battles in the party (approved
+  -- equivalent). Ribbons counts each Pokemon's battles itself from this
+  -- version on (mon.krPartyBattles), so battles from before are not known.
+  local PARTNER_BATTLES = 100
+  local PARTNER_FRIENDSHIP = 255 -- the cap, as MAX_HAPPINESS below
+
+  local function countPartyBattle(save)
+    for _, mon in ipairs((save and save.party) or {}) do
+      if type(mon) == "table" and not isEgg(mon) then
+        mon.krPartyBattles = (tonumber(mon.krPartyBattles) or 0) + 1
+      end
+    end
+  end
+
+  local function syncMarks(save)
+    local lo, hi = lengthBounds()
+    for _, mon in ipairs(eachMon(save)) do
+      local l = monLength(mon)
+      if l == hi then mark(mon, "JUMBO", "largest size") end
+      if l == lo then mark(mon, "MINI", "smallest size") end
+      if type(mon.happiness) == "number" and mon.happiness >= PARTNER_FRIENDSHIP
+          and (tonumber(mon.krPartyBattles) or 0) >= PARTNER_BATTLES then
+        mark(mon, "PARTNER_MARK", "a true partner")
+      end
+    end
+  end
+
   local function syncShiny(save)
     takeBackShiny(save)
     for _, mon in ipairs(eachMon(save)) do
@@ -1109,6 +1316,7 @@ return function(mod)
     syncLegend(save)
     syncBestFriends(save)
     syncContest(save)
+    syncMarks(save)
     devAwardAllToLead(save)
   end
 
@@ -1143,6 +1351,17 @@ return function(mod)
 
   mod.events:on("map.entered", function(ev)
     lastMapId = ev and ev.mapId or lastMapId
+  end)
+
+  -- MARKS (group 8): the catch roll and the Partner battle count, wired here
+  -- because they read lastMapId / activeGame.
+  mod.events:on("pokemon.caught", function(ev)
+    local game = (ev and ev.game) or activeGame
+    rollMarks(ev and ev.mon, ev and ev.battle, game and game.save, lastMapId)
+  end)
+
+  mod.events:on("battle.ended", function()
+    countPartyBattle(activeGame and activeGame.save)
   end)
 
   -- Gold map ids are the map-name strings ("SILVER_CAVE_ROOM_3"); Red is in
@@ -1239,7 +1458,7 @@ return function(mod)
 
   -- kept in lockstep with manifest.json's version (release checklist
   -- item 1); other mods and the load log read this
-  mod.exports.version = "0.26.5"
+  mod.exports.version = "0.26.6"
   mod.exports.hasRibbon = hasRibbon
   mod.exports.catalog = catalog
 

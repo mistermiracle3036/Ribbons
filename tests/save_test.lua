@@ -230,5 +230,69 @@ local eggSave = { party = { { species = "MEOWTH" }, eggWalk } }
 load(eggSave)
 expect("new ribbons: an Egg earns none", eggWalk.ribbons, nil)
 
+-- 0.26.6 (REQUESTS 2026 group 8): marks. The roller is forced through the
+-- test export so every chance branch is exercised both ways.
+local function hasMark(mon, s) return mon.ribbons ~= nil and mon.ribbons["MARK_" .. s] == true end
+mod.exports._setMarkRoll(function() return 1 end) -- every roll hits
+emit("map.entered", { mapId = "LAKE_OF_RAGE" })
+local markSave = { party = { { species = "MEOWTH" } }, inventory = { BERRY = 2 }, boxes = {} }
+game.save = markSave
+local red = { species = "GYARADOS", shiny = true, item = "BERRY", level = 30 }
+emit("pokemon.caught", { mon = red, battle = { battleType = 4, weather = "sandstorm" }, game = game })
+for _, s in ipairs({ "ALPHA", "GOURMAND", "SANDSTORM", "FISHING", "CURRY", "UNCOMMON",
+    "RARE", "ROWDY", "DESTINY" }) do
+  expect("mark: forced roll gives " .. s, hasMark(red, s), true)
+end
+expect("mark: a Berry is not an Itemfinder find", hasMark(red, "ITEMFINDER"), false)
+local trainerMon = { species = "RATTATA" }
+emit("pokemon.caught", { mon = trainerMon, battle = { trainer = { classId = "YOUNGSTER" } }, game = game })
+expect("mark: never from a trainer battle", trainerMon.ribbons, nil)
+local markEgg = { species = "PICHU", isEgg = true }
+emit("pokemon.caught", { mon = markEgg, battle = {}, game = game })
+expect("mark: never on an Egg", markEgg.ribbons, nil)
+mod.exports._setMarkRoll(function() return 2 end) -- every roll misses
+emit("map.entered", { mapId = "ROUTE_42" })
+local suicune = { species = "SUICUNE", item = "NUGGET", level = 40 }
+emit("pokemon.caught", { mon = suicune, battle = {}, game = game })
+expect("mark: Mightiest is given outright", hasMark(suicune, "MIGHTIEST"), true)
+expect("mark: Itemfinder for a non-Berry item", hasMark(suicune, "ITEMFINDER"), true)
+expect("mark: a missed roll gives no Uncommon", hasMark(suicune, "UNCOMMON"), false)
+local plainGyara = { species = "GYARADOS", shiny = false }
+emit("pokemon.caught", { mon = plainGyara, battle = {}, game = game })
+expect("mark: a plain GYARADOS is no Alpha", plainGyara.ribbons, nil)
+local sudo = { species = "SUDOWOODO" }
+emit("pokemon.caught", { mon = sudo, battle = {}, game = game })
+expect("mark: Titan for the road-blocker", hasMark(sudo, "TITAN"), true)
+mod.exports._setMarkRoll(nil)
+
+-- Jumbo / Mini from Crystal's length rule. With all DVs 0 the DV bytes
+-- rotate to 0, so the OT ID alone sets b and c: id byte = rotate-left of
+-- the wanted register (rrc is a bijection).
+local lengthFromBC = mod.exports._lengthFromBC
+expect("length: b=0,c=0 is 190 mm (asm short path)", lengthFromBC(0, 0), 190)
+local maxL, maxB, maxC = -1
+for b = 0, 255 do for c = 0, 255 do
+  local l = lengthFromBC(b, c); if l > maxL then maxL, maxB, maxC = l, b, c end
+end end
+local function rol(x) return bit.band(bit.bor(bit.lshift(x, 1), bit.rshift(x, 7)), 0xFF) end
+local zero = { attack = 0, defense = 0, speed = 0, special = 0 }
+local mini = { species = "MAGIKARP", dvs = zero, otId = 0 }
+local jumbo = { species = "MAGIKARP", dvs = zero, otId = rol(maxB) * 256 + rol(maxC) }
+local middling = { species = "MAGIKARP", dvs = zero, otId = rol(0x80) * 256 + rol(0x80) }
+local partner = { species = "TOGEPI", happiness = 255, krPartyBattles = 99 }
+local sizeSave = { party = { partner, mini, jumbo, middling }, boxes = {} }
+load(sizeSave)
+expect("mini: smallest length", hasMark(mini, "MINI"), true)
+expect("mini: not jumbo", hasMark(mini, "JUMBO"), false)
+expect("jumbo: largest length (" .. maxL .. " mm)", hasMark(jumbo, "JUMBO"), true)
+expect("size: a middling length gets neither", middling.ribbons, nil)
+expect("partner: 99 battles is not enough", hasMark(partner, "PARTNER_MARK"), false)
+emit("battle.ended", { result = "lose" })
+expect("partner: a battle counts for the party", partner.krPartyBattles, 100)
+sizeSave = codec.decode(codec.encode(sizeSave))
+load(sizeSave)
+expect("partner: 100 battles at full friendship", hasMark(sizeSave.party[1], "PARTNER_MARK"), true)
+expect("marks survive the save codec", hasMark(sizeSave.party[3], "JUMBO"), true)
+
 print(fails == 0 and "ALL PASS" or (fails .. " FAILED"))
 os.exit(fails)
