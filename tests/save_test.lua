@@ -300,5 +300,39 @@ load(sizeSave)
 expect("partner: 100 battles at full friendship", hasMark(sizeSave.party[1], "PARTNER_MARK"), true)
 expect("marks survive the save codec", hasMark(sizeSave.party[3], "JUMBO"), true)
 
+-- 0.26.7 (REQUESTS 2026 group 5): later contest ribbons.
+local sinnoh = { species = "MILOTIC", superContestRanks = {
+  COOL = { NORMAL = true, ULTRA = true, MASTER = true }, BEAUTY = { MASTER = true },
+  CUTE = { MASTER = true }, SMART = { MASTER = true }, TOUGH = { MASTER = "yes" },
+  CLEVER = { MASTER = true } } }
+local allFive = { species = "MILOTIC", superContestRanks = {
+  COOL = { MASTER = true }, BEAUTY = { MASTER = true }, CUTE = { MASTER = true },
+  SMART = { MASTER = true }, TOUGH = { MASTER = true } } }
+local hoenn = { species = "SKITTY", contestRanks = { COOL = { MASTER = true }, BEAUTY = { MASTER = true },
+  CUTE = { MASTER = true }, SMART = { MASTER = true }, TOUGH = { MASTER = true } } }
+local oneMaster = { species = "PIKACHU", contestRanks = { CUTE = { MASTER = true, NORMAL = true } } }
+local cSave = { party = { sinnoh, allFive, hoenn, oneMaster }, boxes = {} }
+load(cSave)
+cSave = codec.decode(codec.encode(cSave))
+load(cSave)
+local s1, s2, s3, s4 = cSave.party[1], cSave.party[2], cSave.party[3], cSave.party[4]
+expect("sinnoh: COOL NORMAL", has(s1, "SC_COOL"), true)
+expect("sinnoh: COOL ULTRA", has(s1, "SC_COOL_ULTRA"), true)
+expect("sinnoh: COOL GREAT not won", has(s1, "SC_COOL_GREAT"), false)
+expect("sinnoh: a string flag awards nothing", has(s1, "SC_TOUGH_MASTER"), false)
+expect("sinnoh: unknown category writes nothing", s1.ribbons.SC_CLEVER_MASTER, nil)
+expect("twinkling: four Sinnoh MASTERs is not enough", has(s1, "TWINKLING_STAR"), false)
+expect("twinkling: all five Sinnoh MASTERs", has(s2, "TWINKLING_STAR"), true)
+expect("gen 6: Coolness Master arrives with COOL_MASTER", has(s3, "MASTER_COOL"), true)
+expect("gen 6: Toughness Master arrives with TOUGH_MASTER", has(s3, "MASTER_TOUGH"), true)
+expect("contest star: all five Gen 3 MASTERs", has(s3, "CONTEST_STAR"), true)
+expect("gen 6: only the category held", has(s4, "MASTER_CUTE") and not has(s4, "MASTER_COOL"), true)
+expect("contest star: one MASTER is not enough", has(s4, "CONTEST_STAR"), false)
+local marksCat, ribbonsAfterMarks = false, false
+for _, def in ipairs(mod.exports.catalog) do
+  if def.mark then marksCat = true elseif marksCat then ribbonsAfterMarks = true end
+end
+expect("catalog: group 5 sits after the marks (cells never move)", ribbonsAfterMarks, true)
+
 print(fails == 0 and "ALL PASS" or (fails .. " FAILED"))
 os.exit(fails)

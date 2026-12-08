@@ -528,4 +528,62 @@ for _, m in ipairs(MARKS) do
   }
 end
 
+-- Group 5 (0.26.7, REQUESTS 2026): the later contest ribbons, appended after
+-- the marks so no icon cell moves (the Ribbons page still lists ribbons
+-- before marks). Developer 2026-12-08: Gen 4 read mon.superContestRanks
+-- (Contest Everywhere; name approved, Desk Q10); the Gen 6 category Masters
+-- "Arrive together" with that category's Gen 3 MASTER ribbon (Q11).
+-- Shorts are unique in the 16-column list: the Gen 3 set already owns
+-- "Cool", "Cool Master", "Beauty Master".
+local BRONZE, SILVER, GOLD, PURPLE = { 190, 120, 70 }, { 185, 195, 205 }, { 235, 190, 70 }, { 205, 145, 240 }
+local SC_RANKS = {
+  { "", "Normal", "NORMAL", BRONZE }, { "_GREAT", "Great", "GREAT", SILVER },
+  { "_ULTRA", "Ultra", "ULTRA", GOLD }, { "_MASTER", "Sinnoh", "MASTER", PURPLE },
+}
+local CATS = {
+  { "COOL", "Cool", "Coolness", { 215, 90, 90 } },
+  { "BEAUTY", "Beauty", "Beauty", { 95, 150, 235 } },
+  { "CUTE", "Cute", "Cuteness", { 240, 140, 175 } },
+  { "SMART", "Smart", "Cleverness", { 120, 200, 120 } },
+  { "TOUGH", "Tough", "Toughness", { 240, 215, 90 } },
+}
+for _, c in ipairs(CATS) do
+  for _, r in ipairs(SC_RANKS) do
+    catalog[#catalog + 1] = {
+      id = "SC_" .. c[1] .. r[1],
+      name = "Sinnoh " .. c[2] .. " Ribbon" .. (r[1] == "" and "" or (" " .. r[3]:sub(1, 1) .. r[3]:sub(2):lower())),
+      short = c[2] .. " " .. r[2],
+      description = "Sinnoh contest.",
+      detail = "Won a " .. c[1] .. " Super\nContest: " .. r[3] .. ".",
+      color = r[4],
+    }
+  end
+end
+for _, c in ipairs(CATS) do
+  catalog[#catalog + 1] = {
+    id = "MASTER_" .. c[1],
+    name = c[3] .. " Master Ribbon",
+    short = "Kalos " .. c[3],
+    description = "Kalos Master.",
+    detail = "A Kalos Master of\n" .. c[3]:upper() .. ".",
+    color = c[4],
+  }
+end
+catalog[#catalog + 1] = {
+  id = "CONTEST_STAR",
+  name = "Contest Star Ribbon",
+  short = "Contest Star",
+  description = "Five Masters.",
+  detail = "MASTER ribbons in\nall five kinds.",
+  color = { 240, 200, 90 },
+}
+catalog[#catalog + 1] = {
+  id = "TWINKLING_STAR",
+  name = "Twinkling Star Ribbon",
+  short = "Twinkling Star",
+  description = "All five Sinnoh.",
+  detail = "Sinnoh MASTER in\nall five kinds.",
+  color = { 235, 160, 215 },
+}
+
 return catalog

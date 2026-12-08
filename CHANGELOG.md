@@ -1,9 +1,11 @@
 # Changelog
 
-## 0.26.6
+## 0.26.7
 
 **Updating from 0.24.1?** Here is everything since the last release:
 
+- **27 more contest ribbons**: the 20 Sinnoh Super Contest ribbons, the
+  five Kalos category Masters, Contest Star and Twinkling Star.
 - **Marks**: 53 marks from the newer games, shown on the Ribbons page.
   Wild Pokémon you catch can carry one for the time of day, the weather,
   fishing, Berries in your bag, your birthday, or just their personality,
@@ -27,6 +29,19 @@
   streaks, trades, the Celadon shop), and Pokémon in later PC boxes earn
   theirs again.
 - **Ribbons survive the Day-Care** on Gold, Silver and Crystal.
+
+New in this version:
+
+- **Sinnoh Super Contest ribbons** (Normal, Great, Ultra and Master in
+  each of the five kinds), once Contest Everywhere records your wins, and
+  **Twinkling Star** for all five Sinnoh Masters.
+- **Kalos Coolness, Beauty, Cuteness, Cleverness and Toughness Masters**:
+  they come with that kind's Master ribbon from Kanto Contests, and
+  **Contest Star** comes with all five.
+- Marks are now called marks on the Ribbons page ("Rowdy Mark", not
+  "Rowdy Ribbon"), and are listed after the ribbons.
+
+## 0.26.6
 
 New in this version, 53 marks:
 

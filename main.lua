@@ -1296,6 +1296,47 @@ return function(mod)
     end
   end
 
+  -- ------- later CONTESTS (group 5, 0.26.7). Contest Everywhere writes
+  -- mon.superContestRanks[CATEGORY][RANK] = true (CONTRACTS.md
+  -- super-contest-ranks; name approved 2026-12-08, Desk Q10), the shape of
+  -- contestRanks. Read ungated and retroactively; only `== true` counts and
+  -- an unknown category or rank awards nothing. Twinkling Star = all five
+  -- Sinnoh MASTER ranks. The Gen 6 category Masters "Arrive together" with
+  -- the Gen 3 MASTER ribbon of that category, and Contest Star = all five
+  -- Gen 3 MASTER ribbons (developer, Desk Q11).
+  local SC_RANK_SUFFIX = { NORMAL = "", GREAT = "_GREAT", ULTRA = "_ULTRA", MASTER = "_MASTER" }
+  local FIVE = { "COOL", "BEAUTY", "CUTE", "SMART", "TOUGH" }
+
+  local function syncLaterContests(save)
+    for _, mon in ipairs(eachMon(save)) do
+      local scr = mon.superContestRanks
+      local sinnohMasters = 0
+      if type(scr) == "table" then
+        for _, cat in ipairs(FIVE) do
+          local won = scr[cat]
+          if type(won) == "table" then
+            for rank, suffix in pairs(SC_RANK_SUFFIX) do
+              if won[rank] == true then
+                awardRibbon(mon, "SC_" .. cat .. suffix,
+                  ("Super Contest %s at %s"):format(cat, rank))
+              end
+            end
+            if won.MASTER == true then sinnohMasters = sinnohMasters + 1 end
+          end
+        end
+      end
+      if sinnohMasters == #FIVE then awardRibbon(mon, "TWINKLING_STAR", "all five Sinnoh MASTER") end
+      local hoennMasters = 0
+      for _, cat in ipairs(FIVE) do
+        if hasRibbon(mon, cat .. "_MASTER") then
+          hoennMasters = hoennMasters + 1
+          awardRibbon(mon, "MASTER_" .. cat, cat .. " MASTER held")
+        end
+      end
+      if hoennMasters == #FIVE then awardRibbon(mon, "CONTEST_STAR", "all five MASTER ribbons") end
+    end
+  end
+
   local function syncAll(save)
     if not save then return end
     -- BEFORE the resolvers, not after: this exists to feed syncBestFriends
@@ -1316,6 +1357,7 @@ return function(mod)
     syncLegend(save)
     syncBestFriends(save)
     syncContest(save)
+    syncLaterContests(save) -- after syncContest: reads the Gen 3 MASTERs it awards
     syncMarks(save)
     devAwardAllToLead(save)
   end
@@ -1458,7 +1500,7 @@ return function(mod)
 
   -- kept in lockstep with manifest.json's version (release checklist
   -- item 1); other mods and the load log read this
-  mod.exports.version = "0.26.6"
+  mod.exports.version = "0.26.7"
   mod.exports.hasRibbon = hasRibbon
   mod.exports.catalog = catalog
 
@@ -1641,20 +1683,31 @@ return function(mod)
   -- "<short>" alone, and only clip if even that won't fit. The suffix is
   -- the redundant part on a screen already titled RIBBONS, so it's the
   -- right thing to lose first.
+  -- "<short> Ribbon" for a ribbon, "<short> Mark" for a mark (0.26.6 drew
+  -- "Lunchtime Ribbon").
+  local function suffixOf(def) return def.mark and " Mark" or " Ribbon" end
+
   local function fitName(def, x)
     local budget = screenW - x - MARGIN
     local base = def.short or def.name
-    local full = base .. " Ribbon"
+    local full = base .. suffixOf(def)
     if Font.width(full) <= budget then return full end
     if Font.width(base) <= budget then return base end
     return clipToWidth(base, x)
   end
 
+  -- Ribbons first, then marks (0.26.7): the icon cell stays the catalog
+  -- index, so later ribbons appended after the marks still list with the
+  -- ribbons.
   local function ownedRibbons(mon)
-    local owned = {}
+    local owned, marks = {}, {}
     for i, r in ipairs(catalog) do
-      if hasRibbon(mon, r.id) then owned[#owned + 1] = { def = r, cell = i } end
+      if hasRibbon(mon, r.id) then
+        local list = r.mark and marks or owned
+        list[#list + 1] = { def = r, cell = i }
+      end
     end
+    for _, m in ipairs(marks) do owned[#owned + 1] = m end
     return owned
   end
 
@@ -1764,7 +1817,7 @@ return function(mod)
 
   local function fitNameCols(def, cols)
     local base = def.short or def.name or ""
-    local full = base .. " Ribbon"
+    local full = base .. suffixOf(def)
     if #full <= cols then return full end
     if #base <= cols then return base end
     return fitCols(base, cols)

@@ -579,7 +579,8 @@ ENTRIES = [
 ]
 for cat, emb in (("COOL", "cool"), ("BEAUTY", "beauty"), ("CUTE", "cute"), ("SMART", "smart"), ("TOUGH", "tough")):
     for rk, col in (("", BRONZE), ("_GREAT", SILVER), ("_ULTRA", GOLD), ("_MASTER", PURPLE)):
-        ENTRIES.append((cat + "_SUPER" + rk, (cat.title() + " Sup" + rk.replace("_", " ").title()).strip(), "rosette", emb, col, 5))
+        # ids SC_<CAT>[_RANK]: "COOL_SUPER" etc. already name the Gen 3 Super ranks
+        ENTRIES.append(("SC_" + cat + rk, (cat.title() + " Sup" + rk.replace("_", " ").title()).strip(), "rosette", emb, col, 5))
 for cat, emb, col in (("COOL", "cool", RED), ("BEAUTY", "beauty", BLUE), ("CUTE", "cute", PINK),
                       ("SMART", "smart", GREEN), ("TOUGH", "tough", YELLOW)):
     ENTRIES.append(("MASTER_" + cat, cat.title() + " Master 6", "medal", emb, col, 5))
