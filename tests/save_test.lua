@@ -224,6 +224,12 @@ expect("champion: a boxed Pokemon earns it", has(later.boxes[1][1], "PALDEA_CHAM
 expect("master rank: MASTER awards", has(p[4], "MASTER_RANK"), true)
 expect("master rank: ULTRA awards nothing", has(p[5], "MASTER_RANK"), false)
 expect("footprint: the champion also walked 45 levels", has(p[4], "FOOTPRINT"), true)
+local allRegions = { species = "DRAGONITE", championWins = { SINNOH = 1, HOENN = 1,
+  KALOS = 1, ALOLA = 1, GALAR = 1, PALDEA = 1 } }
+load({ party = { allRegions }, boxes = {} })
+for _, region in ipairs({ "SINNOH", "HOENN", "KALOS", "ALOLA", "GALAR", "PALDEA" }) do
+  expect("champion: " .. region .. " Champion Ribbon", has(allRegions, region .. "_CHAMPION"), true)
+end
 local eggWalk = { species = "PICHU", isEgg = true, level = 40, caughtLevel = 1,
   championWins = { SINNOH = 1 }, wcsClass = "MASTER" }
 local eggSave = { party = { { species = "MEOWTH" }, eggWalk } }
