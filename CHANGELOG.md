@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.26.2
+## 0.26.3
 
 **Updating from 0.24.1?** Here is everything since the last release:
 
@@ -15,8 +15,13 @@
   other mods, and one given by mistake is taken back when you load.
 - **Eggs earn no ribbons until they hatch**, and Pokémon in later PC
   boxes earn theirs again.
+- **Ribbons survive the Day-Care** on Gold, Silver and Crystal.
 
-New in this version:
+New in this version: the Day-Care helper this mod shares with others is
+updated, so a Shadow Pokémon left there keeps its hidden moves when
+Shadow Pokemon is installed. Nothing about ribbons changes.
+
+## 0.26.2
 
 - **Ribbons survive the Day-Care.** On Gold, Silver and Crystal, a
   Pokémon you leave at the Day-Care used to come back with no ribbons at
