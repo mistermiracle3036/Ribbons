@@ -624,6 +624,56 @@ return function(mod)
     end
   end
 
+  -- ------- FOOTPRINT: 30 levels since caught (developer 2026-12-08, Desk
+  -- card kr-followups-2026-12-08 Q6: "30 levels since caught"). Gen 2
+  -- keeps the level a Pokemon was caught or hatched at (mon.caughtLevel:
+  -- engine src/battle/gen2/Mon.lua Mon.new / setCaughtData; Breeding and
+  -- Evolution carry it). A gift gets 0 (Mon.setGiftCaughtData, so the
+  -- starter too) and Red has no field: "no caught level gets nothing", so
+  -- only a positive number counts. Levels never go down, so once true it
+  -- stays true.
+  local FOOTPRINT_LEVELS = 30
+
+  local function syncFootprint(save)
+    for _, mon in ipairs(eachMon(save)) do
+      local met, lv = mon.caughtLevel, mon.level
+      if type(met) == "number" and met >= 1 and type(lv) == "number"
+          and lv - met >= FOOTPRINT_LEVELS then
+        awardRibbon(mon, "FOOTPRINT", ("level %d, caught at %d"):format(lv, met))
+      end
+    end
+  end
+
+  -- ------- region CHAMPIONS and MASTER_RANK: approved cross-mod fields
+  -- (developer 2026-12-08, Desk Q4 "Approve both"; CONTRACTS.md
+  -- champion-wins, champion-wins-ipc, wcs-class). World Coronation Series
+  -- and Indigo Plateau Conference write them on the party when a region's
+  -- Champion falls / MASTER class is reached. Read ungated and
+  -- retroactively, like contestWins; an unknown region, a non-number count
+  -- or any wcsClass but exactly "MASTER" awards nothing.
+  local CHAMPION_RIBBONS = {
+    SINNOH = "SINNOH_CHAMPION", HOENN = "HOENN_CHAMPION",
+    KALOS = "KALOS_CHAMPION", ALOLA = "ALOLA_CHAMPION",
+    GALAR = "GALAR_CHAMPION", PALDEA = "PALDEA_CHAMPION",
+  }
+
+  local function syncChampions(save)
+    for _, mon in ipairs(eachMon(save)) do
+      local wins = mon.championWins
+      if type(wins) == "table" then
+        for region, count in pairs(wins) do
+          local id = CHAMPION_RIBBONS[region]
+          if id and inCatalog(id) and type(count) == "number" and count > 0 then
+            awardRibbon(mon, id, ("beat the %s Champion"):format(region))
+          end
+        end
+      end
+      if mon.wcsClass == "MASTER" then
+        awardRibbon(mon, "MASTER_RANK", "WCS MASTER class")
+      end
+    end
+  end
+
   local function syncShiny(save)
     takeBackShiny(save)
     for _, mon in ipairs(eachMon(save)) do
@@ -1052,6 +1102,8 @@ return function(mod)
     syncEffort(save)
     syncShiny(save)
     syncPurified(save)
+    syncFootprint(save)
+    syncChampions(save)
     syncFossil(save)
     syncHallOfFame(save)
     syncLegend(save)
@@ -1187,7 +1239,7 @@ return function(mod)
 
   -- kept in lockstep with manifest.json's version (release checklist
   -- item 1); other mods and the load log read this
-  mod.exports.version = "0.26.4"
+  mod.exports.version = "0.26.5"
   mod.exports.hasRibbon = hasRibbon
   mod.exports.catalog = catalog
 

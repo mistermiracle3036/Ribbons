@@ -383,4 +383,75 @@ return {
     detail = "A Shadow POKeMON\nset right again.",
     color = { 200, 240, 235 }, -- clean light, nothing else is teal
   },
+
+  -- 0.26.5, REQUESTS 2026 (the series' later ribbons). Icons drawn by the
+  -- owner in this sheet's three greys, developer 2026-12-08: "use them for
+  -- now - redraws for ribbons part of wave 3, possibly commissioned".
+  -- Footprint: 30+ levels since caught (developer, Desk Q6). The six region
+  -- Champions and Master Rank read approved cross-mod fields
+  -- (CONTRACTS.md champion-wins, champion-wins-ipc, wcs-class).
+  {
+    id = "FOOTPRINT",
+    name = "Footprint Ribbon",
+    short = "Footprint",
+    description = "Came a long way.",
+    detail = "Gained 30 levels\nsince you met.",
+    color = { 195, 165, 120 }, -- paw, earth brown
+  },
+  {
+    id = "SINNOH_CHAMPION",
+    name = "Sinnoh Champion Ribbon",
+    short = "Sinnoh Champion",
+    description = "Sinnoh's best.",
+    detail = "Beat the Champion\nof SINNOH.",
+    color = { 150, 160, 230 },
+  },
+  {
+    id = "HOENN_CHAMPION",
+    name = "Hoenn Champion Ribbon",
+    short = "Hoenn Champion",
+    description = "Hoenn's best.",
+    detail = "Beat the Champion\nof HOENN.",
+    color = { 110, 190, 140 },
+  },
+  {
+    id = "KALOS_CHAMPION",
+    name = "Kalos Champion Ribbon",
+    short = "Kalos Champion",
+    description = "Kalos's best.",
+    detail = "Beat the Champion\nof KALOS.",
+    color = { 110, 160, 230 },
+  },
+  {
+    id = "ALOLA_CHAMPION",
+    name = "Alola Champion Ribbon",
+    short = "Alola Champion",
+    description = "Alola's best.",
+    detail = "Beat the Champion\nof ALOLA.",
+    color = { 240, 170, 90 },
+  },
+  {
+    id = "GALAR_CHAMPION",
+    name = "Galar Champion Ribbon",
+    short = "Galar Champion",
+    description = "Galar's best.",
+    detail = "Beat the Champion\nof GALAR.",
+    color = { 215, 100, 110 },
+  },
+  {
+    id = "PALDEA_CHAMPION",
+    name = "Paldea Champion Ribbon",
+    short = "Paldea Champion",
+    description = "Paldea's best.",
+    detail = "Beat the Champion\nof PALDEA.",
+    color = { 200, 120, 200 },
+  },
+  {
+    id = "MASTER_RANK",
+    name = "Master Rank Ribbon",
+    short = "Master Rank",
+    description = "Master Class.",
+    detail = "Reached MASTER\nclass in the WCS.",
+    color = { 150, 120, 220 },
+  },
 }

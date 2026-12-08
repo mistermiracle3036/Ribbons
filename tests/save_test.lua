@@ -192,5 +192,43 @@ receipt = codec.decode(codec.encode(purse))
 expect("eligible lead can buy the first tier", ctx.lastCheck and receipt.party[1].ribbons.GORGEOUS, true)
 expect("successful purchase charges once", receipt.money, 5000)
 
+-- 0.26.5 (REQUESTS 2026): Footprint, region Champions, Master Rank. Each is
+-- a sync resolver over save state, so build a save, load it, round-trip it
+-- through the codec, load again (a second load must change nothing), and
+-- read the ribbons back.
+options.dev_give_lead_all_ribbons = nil
+local function has(mon, id) return mon.ribbons ~= nil and mon.ribbons[id] == true end
+local walker = { species = "PIDGEY", level = 35, caughtLevel = 5 }
+local shortWalk = { species = "SENTRET", level = 34, caughtLevel = 5 }
+local noRecord = { species = "HOOTHOOT", level = 60, caughtLevel = 0 }
+local champ = { species = "CROCONAW", level = 50, caughtLevel = 5,
+  championWins = { SINNOH = 1, KALOS = 2, ATLANTIS = 3, GALAR = 0, HOENN = "1" },
+  wcsClass = "MASTER" }
+local nearlyMaster = { species = "ZUBAT", level = 20, caughtLevel = 18, wcsClass = "ULTRA" }
+local boxed = { species = "ONIX", level = 45, caughtLevel = 10, championWins = { PALDEA = 1 } }
+local later = { party = { walker, shortWalk, noRecord, champ, nearlyMaster },
+  boxes = { [1] = { boxed } } }
+load(later)
+later = codec.decode(codec.encode(later))
+load(later)
+local p = later.party
+expect("footprint: 30 levels since caught", has(p[1], "FOOTPRINT"), true)
+expect("footprint: 29 levels is not enough", has(p[2], "FOOTPRINT"), false)
+expect("footprint: no caught level gets nothing", has(p[3], "FOOTPRINT"), false)
+expect("champion: SINNOH win awards", has(p[4], "SINNOH_CHAMPION"), true)
+expect("champion: KALOS count 2 awards", has(p[4], "KALOS_CHAMPION"), true)
+expect("champion: count 0 awards nothing", has(p[4], "GALAR_CHAMPION"), false)
+expect("champion: a string count awards nothing", has(p[4], "HOENN_CHAMPION"), false)
+expect("champion: unknown region writes no flag", p[4].ribbons.ATLANTIS_CHAMPION, nil)
+expect("champion: a boxed Pokemon earns it", has(later.boxes[1][1], "PALDEA_CHAMPION"), true)
+expect("master rank: MASTER awards", has(p[4], "MASTER_RANK"), true)
+expect("master rank: ULTRA awards nothing", has(p[5], "MASTER_RANK"), false)
+expect("footprint: the champion also walked 45 levels", has(p[4], "FOOTPRINT"), true)
+local eggWalk = { species = "PICHU", isEgg = true, level = 40, caughtLevel = 1,
+  championWins = { SINNOH = 1 }, wcsClass = "MASTER" }
+local eggSave = { party = { { species = "MEOWTH" }, eggWalk } }
+load(eggSave)
+expect("new ribbons: an Egg earns none", eggWalk.ribbons, nil)
+
 print(fails == 0 and "ALL PASS" or (fails .. " FAILED"))
 os.exit(fails)

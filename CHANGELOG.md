@@ -1,9 +1,12 @@
 # Changelog
 
-## 0.26.4
+## 0.26.5
 
 **Updating from 0.24.1?** Here is everything since the last release:
 
+- **Eight new ribbons from the later games**: the Footprint Ribbon, a
+  Champion Ribbon for each of Sinnoh, Hoenn, Kalos, Alola, Galar and
+  Paldea, and the Master Rank Ribbon.
 - **A new National Ribbon** for a Shadow Pokémon you have purified (with
   the Shadow Pokemon mod), including ones purified before you updated,
   and ones already sitting in the Day-Care.
@@ -18,6 +21,20 @@
   streaks, trades, the Celadon shop), and Pokémon in later PC boxes earn
   theirs again.
 - **Ribbons survive the Day-Care** on Gold, Silver and Crystal.
+
+New in this version:
+
+- **Footprint Ribbon**: for a Pokémon that has gained 30 levels since you
+  caught or hatched it. A Pokémon the game kept no caught level for (gifts
+  such as your first partner, and Pokémon on Red) cannot earn it.
+- **Sinnoh, Hoenn, Kalos, Alola, Galar and Paldea Champion Ribbons**: for
+  the team that beats that region's Champion in World Coronation Series or
+  Indigo Plateau Conference, once those mods record the win.
+- **Master Rank Ribbon**: for reaching MASTER class in World Coronation
+  Series, once that mod records it.
+- All of them also go to Pokémon that earned them before you updated.
+
+## 0.26.4
 
 New in this version:
 
