@@ -600,11 +600,8 @@ return function(mod)
   -- Shadow Pokemon sets mon.purified = true at the shrine and never clears
   -- it, so this is permanent and retroactive like every other origin
   -- ribbon -- a Pokemon purified before this shipped gets the ribbon on
-  -- its next save load. Named by the developer's own overhaul design
-  -- (exchange/inbox/gemini-work-orders-2026-12-02/
-  -- shadow_pokemon_overhaul-v1.0.md section 8), which is where "National
-  -- Ribbon" comes from; Gen III gave that ribbon for purifying a Shadow
-  -- Pokemon too.
+  -- its next save load. Gen III gave the National Ribbon for purifying a
+  -- Shadow Pokemon, which is where the name comes from.
   --
   -- Ungated, like every reader here: it never asks whether Shadow Pokemon
   -- is installed, only whether the field is there. `== true` and not
@@ -981,7 +978,7 @@ return function(mod)
 
   -- Gen III gave a category a ribbon PER RANK. The rank a win happened at
   -- is read from mon.contestRanks[CATEGORY][RANK] = true (contract
-  -- contest-ranks, briefs/RIBBONS_CONTEST_RANKS.md) -- a SET of the ranks
+  -- contest-ranks) -- a SET of the ranks
   -- actually won.
   --
   -- Rank is NOT derived from mon.contestWins, and that is the whole reason
@@ -1181,9 +1178,25 @@ return function(mod)
 
   -- kept in lockstep with manifest.json's version (release checklist
   -- item 1); other mods and the load log read this
-  mod.exports.version = "0.26.1"
+  mod.exports.version = "0.26.2"
   mod.exports.hasRibbon = hasRibbon
   mod.exports.catalog = catalog
+
+  -- The shared Day-Care helper (lib/daycare_keep_fields.lua, a byte-for-
+  -- byte copy of the one other mods carry). The engine's Gen 2
+  -- Breeding.withdraw rebuilds the Pokemon from a handful of fields, so
+  -- mon.ribbons (and every other mod's field) was dropped after a Day-Care
+  -- stay. The helper wraps withdraw once however many mods carry it and
+  -- copies back every field the rebuilt Pokemon lacks. Same call as Kanto
+  -- Contests and Johto Quest Pack. On Gen 1 it may wrap the Gen 2 module,
+  -- which the Gen 1 Day-Care never calls, so nothing changes there.
+  do
+    local ok, err = pcall(function()
+      assert(load(assert(mod:read("lib/daycare_keep_fields.lua")),
+        "@" .. mod.id .. "/lib/daycare_keep_fields.lua"))().install()
+    end)
+    if not ok then mod.log:warn("day-care fields: %s", tostring(err)) end
+  end
 
   -- ------- screens
 
@@ -1420,9 +1433,7 @@ return function(mod)
 
   -- ------- GEN 2: the list-plus-text-box layout
   --
-  -- Laid out against the mock at
-  -- exchange/outbox/ui-theme/vanilla-review/kanto-contests-options-2.png,
-  -- bottom row second panel. Worked geometry: UI Theme's
+  -- Laid out against UI Theme's list-plus-text-box mock. Worked geometry: UI Theme's
   -- M.crystalJourneyList (UI-Theme/lib/look.lua) -- COPIED, not called.
   -- Calling it would make UI Theme a hard dependency, and a reader side
   -- never depends on another mod.
@@ -1658,8 +1669,7 @@ return function(mod)
         screenH = (okSize and type(h) == "number") and h or CLASSIC_H
 
         -- The ground is the DEFAULT BOX PALETTE's first colour, not raw
-        -- white (UI Theme's ANIMA spec, exchange/outbox/ui-theme/
-        -- ANIMA_LOOK_SPEC.md). Under ANIMA that palette entry is the pale
+        -- white (UI Theme's ANIMA look). Under ANIMA that palette entry is the pale
         -- green paper; with UI Theme absent or set to VANILLA it is the
         -- game's own white, so this is the same screen as before. No
         -- dependency and nothing to gate: the mod never asks which theme

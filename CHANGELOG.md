@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.26.2
+
+**Updating from 0.24.1?** Here is everything since the last release:
+
+- **A new National Ribbon** for a Shadow Pokémon you have purified (with
+  the Shadow Pokemon mod), including ones purified before you updated.
+- **The ribbons list is laid out properly** on Gold, Silver and Crystal:
+  one ribbon per row, with what it was won for in the game's text box,
+  icons in their own colours, and a description on the START row.
+- **The screen follows your UI theme**, sitting on ANIMA's green paper
+  when that theme is on.
+- **The Shiny Ribbon follows the shiny star**, including shininess from
+  other mods, and one given by mistake is taken back when you load.
+- **Eggs earn no ribbons until they hatch**, and Pokémon in later PC
+  boxes earn theirs again.
+
+New in this version:
+
+- **Ribbons survive the Day-Care.** On Gold, Silver and Crystal, a
+  Pokémon you leave at the Day-Care used to come back with no ribbons at
+  all. It now keeps every one.
+
 ## 0.26.1
 
 - **The ribbons screen follows your UI theme.** With the ANIMA theme on,

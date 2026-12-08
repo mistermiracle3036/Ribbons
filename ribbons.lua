@@ -371,8 +371,7 @@ return {
   },
 
   -- A Shadow Pokemon brought back. Gen III gave the National Ribbon for
-  -- exactly this, and the developer's Shadow Pokemon overhaul design names
-  -- it (section 8: mon.purified == true -> National Ribbon). Contract
+  -- exactly this (mon.purified == true -> National Ribbon). Contract
   -- shadow-pokemon-purified; Shadow Pokemon sets the field at the shrine
   -- and never clears it, so this is permanent like every other origin
   -- ribbon. A sunburst, because nothing else here is a radiant disc.
