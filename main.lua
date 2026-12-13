@@ -1847,7 +1847,7 @@ return function(mod)
 
   -- kept in lockstep with manifest.json's version (release checklist
   -- item 1); other mods and the load log read this
-  mod.exports.version = "0.26.12"
+  mod.exports.version = "0.26.13"
   mod.exports.hasRibbon = hasRibbon
   mod.exports.catalog = catalog
 

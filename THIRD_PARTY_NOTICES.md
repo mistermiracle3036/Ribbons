@@ -21,6 +21,10 @@
 - The ribbon system reimagined here is inspired by the Generation III–IX
   ribbons of the official games; no assets or data from those games are
   included. All icon art (`ribbons.png`) is original to this mod.
+- **Ribbon and mark icons** (`ribbons.png`, all 167 cells, since 0.26.13)
+  were drawn by ChatGPT for Mister Miracle and Too Much Crystal (return
+  `kanto_ribbons-art.zip`, the with-marks sheet, 2026-12-12). The file is
+  a byte-for-byte copy of the returned sheet.
 - **G1R HoldToScrollUI** by WizzStar
   (https://github.com/WizzStar/PKMN-G1R-HoldToScrollUI-Mod) is not a
   dependency and no code from it is used, but its interaction design

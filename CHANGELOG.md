@@ -1,9 +1,11 @@
 # Changelog
 
-## 0.26.12
+## 0.26.13
 
 **Updating from 0.24.1?** Here is everything since the last release:
 
+- **Every ribbon and mark has new art**: all 114 ribbon icons and all
+  53 marks are redrawn, still in each ribbon's own colours.
 - **Artists are credited in game**: START, then CREDITS.
 - **Training Ribbon**: the step before the Effort Ribbon.
 - **The Celadon Mansion MEOWTH on Gold, Silver and Crystal** now gives
@@ -38,6 +40,14 @@
 - **Ribbons survive the Day-Care** on Gold, Silver and Crystal.
 
 New in this version:
+
+- **New art for every ribbon and mark**, drawn by ChatGPT for this mod.
+  Ribbons and marks a Pokémon already has stay earned; only the
+  pictures change.
+
+## 0.26.12
+
+Phone test build only.
 
 - **Artists whose work appears in this mod are now credited in game**:
   START, then CREDITS. Today that is anima-nel, for the MEOWTH.
