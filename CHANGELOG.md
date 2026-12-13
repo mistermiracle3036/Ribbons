@@ -41,7 +41,7 @@
 
 New in this version:
 
-- **New art for every ribbon and mark**, drawn by ChatGPT for this mod.
+- **New art for every ribbon and mark.**
   Ribbons and marks a Pokémon already has stay earned; only the
   pictures change.
 
